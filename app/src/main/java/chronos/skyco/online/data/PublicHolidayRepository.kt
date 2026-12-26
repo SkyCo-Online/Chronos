@@ -103,5 +103,5 @@ object PublicHolidayRepository {
     }
 
     private fun String.toLocalDateOrNull(): LocalDate? =
-        takeIf(String::isNotBlank)?.let(LocalDate::parse)
+        takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
 }
