@@ -10,6 +10,7 @@ data class CalendarYear(
     val baisakh1Ad: LocalDate,
     val monthLengths: List<Int>,
     val evidence: String,
+    val sources: String,
     val notes: String
 ) {
     val daysInYear: Int get() = monthLengths.sum()
@@ -19,6 +20,7 @@ data class DateMapping(
     val bsDate: BsDate,
     val adDate: LocalDate,
     val evidence: String,
+    val sources: String,
     val notes: String
 )
 
@@ -50,6 +52,9 @@ class CalendarEngine(yearData: List<CalendarYear>) {
             require(year.evidence in setOf("verified", "consensus", "disputed")) {
                 "Unknown evidence level for BS ${year.bsYear}."
             }
+            require(year.sources.isNotBlank()) {
+                "BS ${year.bsYear} must include source references."
+            }
         }
 
         years.zipWithNext().forEach { (current, next) ->
@@ -64,6 +69,10 @@ class CalendarEngine(yearData: List<CalendarYear>) {
 
     fun evidenceFor(bsYear: Int): String =
         yearsByNumber[bsYear]?.evidence
+            ?: throw IllegalArgumentException("BS year $bsYear is outside the bundled range.")
+
+    fun sourcesFor(bsYear: Int): String =
+        yearsByNumber[bsYear]?.sources
             ?: throw IllegalArgumentException("BS year $bsYear is outside the bundled range.")
 
     fun toAd(bsYear: Int, bsMonth: Int, bsDay: Int): LocalDate {
@@ -93,7 +102,13 @@ class CalendarEngine(yearData: List<CalendarYear>) {
         for ((index, monthLength) in year.monthLengths.withIndex()) {
             if (remaining < monthLength) {
                 val bsDate = BsDate(year.bsYear, index + 1, remaining + 1)
-                return DateMapping(bsDate, adDate, year.evidence, year.notes)
+                return DateMapping(
+                    bsDate = bsDate,
+                    adDate = adDate,
+                    evidence = year.evidence,
+                    sources = year.sources,
+                    notes = year.notes
+                )
             }
             remaining -= monthLength
         }
@@ -111,6 +126,7 @@ class CalendarEngine(yearData: List<CalendarYear>) {
                 bsDate = BsDate(bsYear, bsMonth, day),
                 adDate = toAd(bsYear, bsMonth, day),
                 evidence = year.evidence,
+                sources = year.sources,
                 notes = year.notes
             )
         }
