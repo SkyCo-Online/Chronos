@@ -30,9 +30,9 @@ class PublicHolidayRepositoryTest {
     @Test
     fun loadsAllThirtySevenRowsAndKeepsPendingDatesUnassigned() {
         val holidays = loadBundledHolidays()
-        assertEquals(37, holidays.size)
-        assertEquals(31, holidays.count { it.dateStatus == PublicHolidayDateStatus.FIXED })
-        assertEquals(6, holidays.count { it.dateStatus == PublicHolidayDateStatus.TO_BE_ANNOUNCED })
+        assertEquals(39, holidays.size)
+        assertEquals(37, holidays.count { it.dateStatus == PublicHolidayDateStatus.FIXED })
+        assertEquals(2, holidays.count { it.dateStatus == PublicHolidayDateStatus.TO_BE_ANNOUNCED })
 
         holidays.filter { it.dateStatus == PublicHolidayDateStatus.TO_BE_ANNOUNCED }.forEach {
             assertNull(it.bsStart)
@@ -76,6 +76,23 @@ class PublicHolidayRepositoryTest {
     }
 
     @Test
+    fun includesLaterAnnouncementsAndKeepsFederalSiruwaDatePending() {
+        val holidays = loadBundledHolidays().associateBy(PublicHoliday::id)
+
+        assertEquals(LocalDate.of(2026, 5, 28), holidays["eid-al-adha"]?.adStart)
+        assertEquals(LocalDate.of(2026, 6, 20), holidays["bhoto-jatra"]?.adStart)
+        assertEquals(LocalDate.of(2026, 8, 26), holidays["muhammad-jayanti"]?.adStart)
+        assertEquals(LocalDate.of(2026, 11, 24), holidays["guru-nanak-jayanti"]?.adStart)
+
+        val federalSiruwa = requireNotNull(holidays["saruwa-pawani"])
+        assertEquals(PublicHolidayDateStatus.TO_BE_ANNOUNCED, federalSiruwa.dateStatus)
+        assertNull(federalSiruwa.adStart)
+
+        assertEquals(LocalDate.of(2026, 4, 15), holidays["saruwa-pawani-koshi"]?.adStart)
+        assertEquals(LocalDate.of(2026, 4, 15), holidays["saruwa-pawani-madhesh"]?.adStart)
+    }
+
+    @Test
     fun retainsLimitedAndRegionalAudienceNotes() {
         val holidays = loadBundledHolidays().associateBy(PublicHoliday::id)
 
@@ -83,6 +100,8 @@ class PublicHolidayRepositoryTest {
         assertTrue(holidays["indra-jatra"]?.remark.orEmpty().contains("Kathmandu Valley"))
         assertEquals(PublicHolidayCoverage.REGIONAL, holidays["fagu-purnima"]?.coverage)
         assertEquals(PublicHolidayCoverage.REGIONAL, holidays["terai-holi"]?.coverage)
+        assertEquals(PublicHolidayCoverage.REGIONAL, holidays["saruwa-pawani-koshi"]?.coverage)
+        assertEquals(PublicHolidayCoverage.REGIONAL, holidays["saruwa-pawani-madhesh"]?.coverage)
     }
 
     @Test
