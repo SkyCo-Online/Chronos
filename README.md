@@ -18,7 +18,7 @@ The initial implementation establishes the Android project, a local Bikram Samba
 
 ## Calendar data and accuracy
 
-The bundled table currently covers BS 1975–2083. It contains year-by-year Gregorian anchors, month lengths, and evidence labels. BS 2081–2083 are marked as checked against published panchangs; other years are labelled consensus or disputed in the source dataset. Those labels are preserved in CHRONOS.
+The bundled table currently covers BS 1975–2083. It contains year-by-year Gregorian anchors, month lengths, evidence labels, source identifiers, and notes. BS 2081–2083 are marked as checked against published panchangs; other years are labelled consensus or disputed in the source dataset. CHRONOS preserves and displays this provenance rather than presenting all years as equally verified.
 
 **BS 2100 is not yet supported.** The app will only extend its range when the corresponding year data has been sourced and checked. It will not extrapolate month lengths or fabricate dates.
 
@@ -38,7 +38,7 @@ See [Calendar data notes](docs/CALENDAR_DATA.md) and [third-party notices](THIRD
 
 ## Build
 
-Open the project in a recent Android Studio version with JDK 17 and Android SDK 36 installed. The Gradle build is pinned to the compatible versions in the version catalog and CI workflow.
+Open the project in a recent Android Studio version with JDK 17, Android SDK Platform 37.0, and Android SDK Build Tools 36.0.0 installed. The project pins Android Gradle Plugin 9.5.0 and Gradle 9.6.0. The API 37.0 minor platform is selected explicitly in the Gradle compileSdk block and installed as `platforms;android-37.0` in CI.
 
 To build from a machine with Gradle 9.6.0 installed:
 
