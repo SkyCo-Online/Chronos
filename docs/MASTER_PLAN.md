@@ -27,7 +27,7 @@ CHRONOS is an independent Android Bikram Sambat and Gregorian calendar/date-util
 | Date conversion | BS↔AD using explicit annual month lengths and Gregorian anchors | IMPLEMENTED |
 | Calendar data | 109 rows, BS 1975–2083; annual evidence and source fields | PARTIAL against planned 1975–2100 scope |
 | Calendar engine | Rejects unsupported dates; validates year sequence, anchor continuity, month counts, day lengths and evidence values | IMPLEMENTED; broader validation required |
-| Events and public holidays | Events screen remains a placeholder; no bundled festival/holiday catalogue inspected | NOT STARTED |
+| Events and public holidays | Offline Events screen and 2083 MOHA public-holiday snapshot (37 rows) | PARTIAL — one annual government notice bundled; wider festival and multi-year coverage pending |
 | Age/date-difference calculators | No implementation found in inspected source tree | NOT STARTED |
 | Personal events/bookmarks | No local user-data implementation found | NOT STARTED |
 | Database/preferences | No Room or DataStore implementation found in inspected source tree | NOT STARTED |
@@ -129,7 +129,7 @@ Work packages, in dependency order:
 4. Implement the dashboard's upcoming-event/holiday summaries after the sourced event dataset exists.
 5. Implement the age calculator and date-difference calculator using the calendar engine's verified mapping.
 6. Implement English/Nepali localisation and Nepali numeral/month/weekday rendering.
-7. Implement festivals, public holidays, upcoming events and personal important dates.
+7. Implement remaining festivals, future annual notices, upcoming-event summaries and personal important dates. The 2083 MOHA government/public-holiday snapshot is now bundled with limited/regional audience labels and six undated items left pending; see `docs/CALENDAR_EVENTS.md`.
 8. Add persistence, bookmarks and local backup/restore.
 9. Implement the four widgets and configuration.
 
@@ -211,7 +211,7 @@ Required work:
 | P0 | Complete calendar date selection and details; run CI | Directly completes already-specified calendar interactions without rework | COMPLETE — CI VERIFIED; DEVICE QA PENDING |
 | P0 | Expand data/engine boundary and round-trip tests | Calendar accuracy is the highest-risk core dependency | COMPLETE — VERIFIED IN CI |
 | P0 | Keep future years blocked pending official source validation | Prevents a false 1975–2100 accuracy claim | ON HOLD |
-| P1 | Source and implement official/expected festival and holiday records | Required for Events and Home summaries | NOT STARTED |
+| P1 | Source and implement official/expected festival and holiday records | Required for Events and Home summaries | IN PROGRESS — 2083 MOHA list bundled; broader expected observances remain pending |
 | P1 | Add age and date-difference calculators | Required date utilities using the existing engine | NOT STARTED |
 | P1 | Add Nepali/English localisation and numerals | Required core experience | NOT STARTED |
 | P1 | Add local persistence, personal dates, bookmarks and backup/restore | Required offline user-owned data | NOT STARTED |
@@ -223,7 +223,7 @@ Required work:
 CHRONOS is not release-ready until all mandatory criteria below have evidence:
 
 - **Calendar accuracy:** Every supported date has a source-backed mapping. BS→AD and AD→BS round-trip correctly for every supported day; invalid month/day and out-of-range inputs fail explicitly. Year anchors and adjacent dates are continuous. Known published reference dates pass.
-- **Data integrity:** Calendar, event and holiday records retain source/evidence/status metadata. Official holidays are distinguishable from expected/customary observances. No fabricated future dates.
+- **Data integrity:** Calendar, event and holiday records retain source/evidence/status metadata. Official holidays are distinguishable from expected/customary observances. No fabricated future dates. The 2083 MOHA notice snapshot has 31 fixed and six to-be-announced records; automated tests cross-check both BS endpoints against the bundled calendar engine and reject guessed pending dates.
 - **Core experience:** Dashboard, monthly calendar, selection/details, converter, events, calculators, personal dates and settings work as complete journeys.
 - **Localisation:** English and Nepali are complete for all release screens, including month names, weekdays, event names and numerals.
 - **Offline/privacy:** Core app works in airplane mode. No account, remote calendar dependency or unnecessary permission is introduced. Any optional update mechanism must be clearly separated from core operation and documented.
@@ -266,3 +266,4 @@ CHRONOS is not release-ready until all mandatory criteria below have evidence:
 ## 9. Change log
 
 - **27 Dec 2026:** Initial evidence-based P1–P9 baseline consolidated from the supplied requirements and inspected GitHub repository. Confirmed the existing 1975–2083 table has identical month-length rows to the independent `nepali-datetime` table for the overlapping years. Recorded the 2084+ provenance hold. Added selected-date interaction and exhaustive dataset round-trip/reference tests on `feature/calendar-date-selection`. CI run 51990746868 passed CSV validation, JVM unit tests, debug APK assembly and artifact upload for commit `1c805e086280f7dcefde04eca6b572e0983d8790`; UI interaction still requires device QA.
+- **27 Dec 2026:** Added the Ministry of Home Affairs 2083 government/public-holiday snapshot (31 fixed-date records and six records left undated pending official announcement), the offline Events screen, parser validation, provenance documentation and tests against the bundled BS/AD engine. CI verification for this increment is pending.
