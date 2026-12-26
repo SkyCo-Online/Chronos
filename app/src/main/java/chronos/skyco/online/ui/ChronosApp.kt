@@ -158,11 +158,28 @@ private fun HomeScreen(engine: CalendarEngine?) {
                             Text("Data evidence: ${mapping.evidence}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        } else {
-                            Text("Date mapping unavailable", style = MaterialTheme.typography.titleMedium)
-                            Text("This date is outside the currently bundled BS data range.",
+                            Text("Source references: ${mapping.sources}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (mapping.notes.isNotBlank()) {
+                                Text(mapping.notes,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        } else {
+                            Text(
+                                if (engine == null) "Calendar data unavailable" else "Date mapping unavailable",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Text(
+                                if (engine == null) {
+                                    "The bundled calendar table could not be loaded; BS conversion is disabled."
+                                } else {
+                                    "This Gregorian date is outside the bundled BS range ( ${engine.firstYear}–${engine.lastYear} )."
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
@@ -345,12 +362,13 @@ private fun ConverterScreen(engine: CalendarEngine?) {
                         val parts = input.trim().split("-")
                         require(parts.size == 3) { "Use the YYYY-MM-DD format." }
                         if (direction == ConversionDirection.BS_TO_AD) {
-                            val ad = engine.toAd(parts[0].toInt(), parts[1].toInt(), parts[2].toInt())
-                            "AD $ad\nData evidence: ${engine.evidenceFor(parts[0].toInt())}"
+                            val bsYear = parts[0].toInt()
+                            val ad = engine.toAd(bsYear, parts[1].toInt(), parts[2].toInt())
+                            "AD $ad\nData evidence: ${engine.evidenceFor(bsYear)}\nSource references: ${engine.sourcesFor(bsYear)}"
                         } else {
                             val mapping = engine.toBs(LocalDate.parse(input.trim()))
                             val bs = mapping.bsDate
-                            "BS ${bs.year}-${bs.month.toString().padStart(2, '0')}-${bs.day.toString().padStart(2, '0')}\nData evidence: ${mapping.evidence}"
+                            "BS ${bs.year}-${bs.month.toString().padStart(2, '0')}-${bs.day.toString().padStart(2, '0')}\nData evidence: ${mapping.evidence}\nSource references: ${mapping.sources}"
                         }
                     }.onSuccess {
                         output = it
