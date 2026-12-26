@@ -25,6 +25,7 @@ object CalendarRepository {
             baisakh1Ad = LocalDate.parse(columns[1]),
             monthLengths = columns.subList(2, 14).map(String::toInt),
             evidence = columns[14],
+            sources = columns[15],
             notes = columns.drop(16).joinToString(",")
         )
     }
