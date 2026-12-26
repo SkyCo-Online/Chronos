@@ -31,8 +31,10 @@ fagu-purnima|Fagu Purnima|2083-12-07|2083-12-07|2027-03-21|2027-03-21|FIXED|REGI
 terai-holi|Terai Holi|2083-12-08|2083-12-08|2027-03-22|2027-03-22|FIXED|REGIONAL|For 21 Districts of Terai Region|moha-2083
 ghode-jatra|Ghode Jatra|2083-12-23|2083-12-23|2027-04-06|2027-04-06|FIXED|LIMITED|In Kathmandu Valley only|moha-2083
 eid-al-fitr|Eid al-Fitr|||||TO_BE_ANNOUNCED|NATIONAL|National public holiday; date to be announced|moha-2083
-eid-al-adha|Eid al-Adha|||||TO_BE_ANNOUNCED|NATIONAL|National public holiday; date to be announced|moha-2083
+eid-al-adha|Bakar Eid / Eid al-Adha|2083-02-14|2083-02-14|2026-05-28|2026-05-28|FIXED|LIMITED|For Muslim community only; date confirmed by the Ministry of Home Affairs after Muslim Commission notice|moha-2083-bakar-eid
 saruwa-pawani|Saruwa Pawani|||||TO_BE_ANNOUNCED|LIMITED|For Jhapa, Morang, Sunsari, Siraha and Saptari districts only; date to be announced|moha-2083
-bhoto-jatra|Bhoto Jatra|||||TO_BE_ANNOUNCED|LIMITED|In Kathmandu Valley only; date to be announced|moha-2083
-muhammad-jayanti|Muhammad Jayanti|||||TO_BE_ANNOUNCED|LIMITED|For Muslims only; date to be announced|moha-2083
-guru-nanak-jayanti|Guru Nanak Jayanti|||||TO_BE_ANNOUNCED|LIMITED|For Sikhs only; date to be announced|moha-2083
+bhoto-jatra|Bhoto Jatra|2083-03-06|2083-03-06|2026-06-20|2026-06-20|FIXED|LIMITED|In Kathmandu Valley only; ceremony held on this date|bhoto-jatra-2026-report
+muhammad-jayanti|Muhammad Jayanti|2083-05-10|2083-05-10|2026-08-26|2026-08-26|FIXED|LIMITED|For Nepali Muslims only; date confirmed by the Ministry of Home Affairs|moha-2083-mohammad-jayanti
+guru-nanak-jayanti|Guru Nanak Jayanti|2083-08-08|2083-08-08|2026-11-24|2026-11-24|FIXED|LIMITED|For Sikhs only; date shown in the 2083 public-holiday calendar|nepalipatro-2083
+saruwa-pawani-koshi|Siruwa Pawani (Koshi Province additional holiday)|2083-01-02|2083-01-02|2026-04-15|2026-04-15|FIXED|REGIONAL|Province-wide additional holiday in Koshi Province|koshi-2083-gazette
+saruwa-pawani-madhesh|Siruwa Pawani (Madhesh Province additional holiday)|2083-01-02|2083-01-02|2026-04-15|2026-04-15|FIXED|REGIONAL|Additional holiday in Madhesh Province|madhesh-2083-gazette
