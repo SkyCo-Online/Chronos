@@ -1,0 +1,99 @@
+package chronos.skyco.online.data
+
+import chronos.skyco.online.core.calendar.CalendarEngine
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertThrows
+import org.junit.Test
+import java.io.File
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+
+class PublicHolidayRepositoryTest {
+    private fun loadBundledEngine(): CalendarEngine {
+        val csv = File("src/main/assets/calendar/calendar.csv")
+        assertTrue("Bundled calendar CSV was not found at ${csv.absolutePath}", csv.isFile)
+        val years = csv.readLines()
+            .drop(1)
+            .filter(String::isNotBlank)
+            .map(::parseCalendarRow)
+        return CalendarEngine(years)
+    }
+
+    private fun loadBundledHolidays(): List<PublicHoliday> {
+        val file = File("src/main/assets/calendar/public_holidays_2083.txt")
+        assertTrue("2083 public-holiday asset was not found at ${file.absolutePath}", file.isFile)
+        return PublicHolidayRepository.parse(file.readLines())
+    }
+
+    @Test
+    fun loadsAllThirtySevenRowsAndKeepsPendingDatesUnassigned() {
+        val holidays = loadBundledHolidays()
+        assertEquals(37, holidays.size)
+        assertEquals(31, holidays.count { it.dateStatus == PublicHolidayDateStatus.FIXED })
+        assertEquals(6, holidays.count { it.dateStatus == PublicHolidayDateStatus.TO_BE_ANNOUNCED })
+
+        holidays.filter { it.dateStatus == PublicHolidayDateStatus.TO_BE_ANNOUNCED }.forEach {
+            assertNull(it.bsStart)
+            assertNull(it.bsEnd)
+            assertNull(it.adStart)
+            assertNull(it.adEnd)
+        }
+    }
+
+    @Test
+    fun everyFixedHolidayGregorianDateMatchesTheBundledBsCalendarEngine() {
+        val engine = loadBundledEngine()
+        val fixed = loadBundledHolidays().filter { it.dateStatus == PublicHolidayDateStatus.FIXED }
+
+        fixed.forEach { holiday ->
+            val bsStart = requireNotNull(holiday.bsStart)
+            val bsEnd = requireNotNull(holiday.bsEnd)
+            val adStart = requireNotNull(holiday.adStart)
+            val adEnd = requireNotNull(holiday.adEnd)
+
+            assertEquals("${holiday.id} BS start does not match its published AD date",
+                adStart, engine.toAd(bsStart.year, bsStart.month, bsStart.day))
+            assertEquals("${holiday.id} BS end does not match its published AD date",
+                adEnd, engine.toAd(bsEnd.year, bsEnd.month, bsEnd.day))
+        }
+    }
+
+    @Test
+    fun keepsDashainAndTiharAsTheirPublishedMultiDayRanges() {
+        val holidays = loadBundledHolidays().associateBy(PublicHoliday::id)
+        val dashain = requireNotNull(holidays["dashain-holiday"])
+        val tihar = requireNotNull(holidays["tihar-holiday"])
+
+        assertEquals(LocalDate.of(2026, 10, 17), dashain.adStart)
+        assertEquals(LocalDate.of(2026, 10, 23), dashain.adEnd)
+        assertEquals(7, ChronoUnit.DAYS.between(dashain.adStart, dashain.adEnd).toInt() + 1)
+
+        assertEquals(LocalDate.of(2026, 11, 8), tihar.adStart)
+        assertEquals(LocalDate.of(2026, 11, 12), tihar.adEnd)
+        assertEquals(5, ChronoUnit.DAYS.between(tihar.adStart, tihar.adEnd).toInt() + 1)
+    }
+
+    @Test
+    fun retainsLimitedAndRegionalAudienceNotes() {
+        val holidays = loadBundledHolidays().associateBy(PublicHoliday::id)
+
+        assertEquals(PublicHolidayCoverage.LIMITED, holidays["indra-jatra"]?.coverage)
+        assertTrue(holidays["indra-jatra"]?.remark.orEmpty().contains("Kathmandu Valley"))
+        assertEquals(PublicHolidayCoverage.REGIONAL, holidays["fagu-purnima"]?.coverage)
+        assertEquals(PublicHolidayCoverage.REGIONAL, holidays["terai-holi"]?.coverage)
+    }
+
+    @Test
+    fun rejectsRowsThatAssignAGuessedDateToAnUnannouncedHoliday() {
+        val lines = File("src/main/assets/calendar/public_holidays_2083.txt").readLines().toMutableList()
+        val row = lines.indexOfFirst { it.startsWith("eid-al-fitr|") }
+        assertTrue(row > 0)
+        lines[row] = lines[row].replace("Eid al-Fitr|||||TO_BE_ANNOUNCED", "Eid al-Fitr|2083-12-01|2083-12-01|2027-03-15|2027-03-15|TO_BE_ANNOUNCED")
+
+        assertThrows(IllegalArgumentException::class.java) {
+            PublicHolidayRepository.parse(lines)
+        }
+    }
+}
