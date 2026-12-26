@@ -129,7 +129,7 @@ Work packages, in dependency order:
 4. Implement the dashboard's upcoming-event/holiday summaries after the sourced event dataset exists.
 5. Implement the age calculator and date-difference calculator using the calendar engine's verified mapping.
 6. Implement English/Nepali localisation and Nepali numeral/month/weekday rendering.
-7. Implement remaining festivals, future annual notices, upcoming-event summaries and personal important dates. The 2083 MOHA government/public-holiday snapshot is now bundled with limited/regional audience labels and six undated items left pending; see `docs/CALENDAR_EVENTS.md`.
+7. Implement remaining festivals, future annual notices, upcoming-event summaries and personal important dates. The 2083 MOHA snapshot is bundled with later Eid al-Adha and Muhammad Jayanti announcements, Bhoto Jatra's observed date, Guru Nanak Jayanti's published calendar date, and separate Koshi/Madhesh Siruwa additions. The asset has 39 source-labelled records: 37 dated and two still pending (federal Eid al-Fitr and federal Siruwa Pawani); see `docs/CALENDAR_EVENTS.md`.
 8. Add persistence, bookmarks and local backup/restore.
 9. Implement the four widgets and configuration.
 
@@ -211,7 +211,7 @@ Required work:
 | P0 | Complete calendar date selection and details; run CI | Directly completes already-specified calendar interactions without rework | COMPLETE — CI VERIFIED; DEVICE QA PENDING |
 | P0 | Expand data/engine boundary and round-trip tests | Calendar accuracy is the highest-risk core dependency | COMPLETE — VERIFIED IN CI |
 | P0 | Keep future years blocked pending official source validation | Prevents a false 1975–2100 accuracy claim | ON HOLD |
-| P1 | Source and implement official/expected festival and holiday records | Required for Events and Home summaries | IN PROGRESS — 2083 MOHA list bundled; broader expected observances remain pending |
+| P1 | Source and implement official/expected festival and holiday records | Required for Events and Home summaries | IN PROGRESS — 2083 federal notice plus later announcements and province gazettes bundled; 39 records (37 dated, 2 pending); wider festival and annual coverage remains pending |
 | P1 | Add age and date-difference calculators | Required date utilities using the existing engine | NOT STARTED |
 | P1 | Add Nepali/English localisation and numerals | Required core experience | NOT STARTED |
 | P1 | Add local persistence, personal dates, bookmarks and backup/restore | Required offline user-owned data | NOT STARTED |
@@ -223,7 +223,7 @@ Required work:
 CHRONOS is not release-ready until all mandatory criteria below have evidence:
 
 - **Calendar accuracy:** Every supported date has a source-backed mapping. BS→AD and AD→BS round-trip correctly for every supported day; invalid month/day and out-of-range inputs fail explicitly. Year anchors and adjacent dates are continuous. Known published reference dates pass.
-- **Data integrity:** Calendar, event and holiday records retain source/evidence/status metadata. Official holidays are distinguishable from expected/customary observances. No fabricated future dates. The 2083 MOHA notice snapshot has 31 fixed and six to-be-announced records; automated tests cross-check both BS endpoints against the bundled calendar engine and reject guessed pending dates.
+- **Data integrity:** Calendar, event and holiday records retain source/evidence/status metadata. Official holidays are distinguishable from expected/customary observances. No fabricated future dates. The 2083 source-labelled catalogue has 39 records: 37 dated and two to-be-announced (federal Eid al-Fitr and federal Siruwa Pawani). Automated tests cross-check both BS endpoints of every dated record against the bundled calendar engine and reject guessed pending dates.
 - **Core experience:** Dashboard, monthly calendar, selection/details, converter, events, calculators, personal dates and settings work as complete journeys.
 - **Localisation:** English and Nepali are complete for all release screens, including month names, weekdays, event names and numerals.
 - **Offline/privacy:** Core app works in airplane mode. No account, remote calendar dependency or unnecessary permission is introduced. Any optional update mechanism must be clearly separated from core operation and documented.
@@ -261,9 +261,9 @@ CHRONOS is not release-ready until all mandatory criteria below have evidence:
 - Existing dataset provenance: `docs/CALENDAR_DATA.md` and `THIRD_PARTY_NOTICES.md` in the repository.
 - Current cross-check source: [amitgaru/nepali-datetime](https://github.com/amitgaru/nepali-datetime) (Apache-2.0; use as a comparator, not as proof that unapproved future years are official).
 - Official panchang authority to monitor: [Nepal Panchanga Nirnayak Bikas Samiti](https://npns.gov.np/).
-- Public holiday source to monitor: Nepal Ministry of Home Affairs official notices.
+- Public holiday sources to monitor: Nepal Ministry of Home Affairs official notices and applicable provincial gazettes; retain scope and source provenance when provincial dates are included.
 
 ## 9. Change log
 
 - **27 Dec 2026:** Initial evidence-based P1–P9 baseline consolidated from the supplied requirements and inspected GitHub repository. Confirmed the existing 1975–2083 table has identical month-length rows to the independent `nepali-datetime` table for the overlapping years. Recorded the 2084+ provenance hold. Added selected-date interaction and exhaustive dataset round-trip/reference tests on `feature/calendar-date-selection`. CI run 51990746868 passed CSV validation, JVM unit tests, debug APK assembly and artifact upload for commit `1c805e086280f7dcefde04eca6b572e0983d8790`; UI interaction still requires device QA.
-- **27 Dec 2026:** Added the Ministry of Home Affairs 2083 government/public-holiday snapshot (31 fixed-date records and six records left undated pending official announcement), the offline Events screen, parser validation, provenance documentation and tests against the bundled BS/AD engine. CI verification for this increment is pending.
+- **27 Dec 2026:** Added the offline Events screen, 2083 federal public-holiday snapshot, parser validation and full BS/AD tests. Android CI run 51993617190 passed on commit `f411f1b41a495cbc9fff64ae926d952dc7306c27` (CSV validation, JVM unit tests, debug APK assembly and artifact upload). Later government announcements and provincial gazettes were reconciled in a follow-on data update: the catalogue now has 39 records (37 dated, two pending); CI for that latest follow-on commit is pending.
