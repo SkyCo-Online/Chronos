@@ -1,0 +1,38 @@
+id|name|bs_start|bs_end|ad_start|ad_end|date_status|coverage|remark|source_id
+new-year|Nepali New Year|2083-01-01|2083-01-01|2026-04-14|2026-04-14|FIXED|NATIONAL|National public holiday|moha-2083
+labour-day-buddha-jayanti-ubhauli|International Labor Day / Chandi Purnima / Buddha Jayanti / Ubhauli Parwa|2083-01-18|2083-01-18|2026-05-01|2026-05-01|FIXED|NATIONAL|National public holiday|moha-2083
+republic-day|Republic Day|2083-02-15|2083-02-15|2026-05-29|2026-05-29|FIXED|NATIONAL|National public holiday|moha-2083
+rakshya-bandhan|Rakshya Bandhan|2083-05-12|2083-05-12|2026-08-28|2026-08-28|FIXED|NATIONAL|National public holiday|moha-2083
+gai-jatra|Gai Jatra|2083-05-13|2083-05-13|2026-08-29|2026-08-29|FIXED|LIMITED|For all people in the Kathmandu Valley and Newar community|moha-2083
+krishna-janmastami-gaura|Shree Krishna Janmastami / Gaura Parwa|2083-05-19|2083-05-19|2026-09-04|2026-09-04|FIXED|NATIONAL|National public holiday|moha-2083
+teej|Haritalika (Teej) Barta|2083-05-29|2083-05-29|2026-09-14|2026-09-14|FIXED|LIMITED|For women only|moha-2083
+constitution-day|Constitution Day|2083-06-03|2083-06-03|2026-09-19|2026-09-19|FIXED|NATIONAL|National public holiday|moha-2083
+indra-jatra|Indra Jatra|2083-06-09|2083-06-09|2026-09-25|2026-09-25|FIXED|LIMITED|In Kathmandu Valley only|moha-2083
+jitiya-parwa|Jitiya Parwa|2083-06-18|2083-06-18|2026-10-04|2026-10-04|FIXED|LIMITED|For women celebrating Jitiya Parwa only|moha-2083
+ghatasthapana|Gatasthapana|2083-06-25|2083-06-25|2026-10-11|2026-10-11|FIXED|NATIONAL|National public holiday|moha-2083
+dashain-holiday|Dashain Holiday (7 days)|2083-06-31|2083-07-06|2026-10-17|2026-10-23|FIXED|NATIONAL|National public holiday|moha-2083
+tihar-holiday|Tihar Holiday (5 days)|2083-07-22|2083-07-26|2026-11-08|2026-11-12|FIXED|NATIONAL|National public holiday|moha-2083
+falgunand-jayanti|Falgunand Jayanti|2083-07-25|2083-07-25|2026-11-11|2026-11-11|FIXED|LIMITED|For Kirats only|moha-2083
+chhat-parwa|Chhat Parwa|2083-07-29|2083-07-29|2026-11-15|2026-11-15|FIXED|NATIONAL|National public holiday|moha-2083
+disability-day|International Day of People with Disabilities|2083-08-17|2083-08-17|2026-12-03|2026-12-03|FIXED|LIMITED|For people with disabilities only|moha-2083
+dhanya-uddauli-yomari|Dhanya Purnima / Udhhauli Parwa / Yomari Punhi|2083-09-09|2083-09-09|2026-12-24|2026-12-24|FIXED|NATIONAL|National public holiday|moha-2083
+christmas|Christmas Day|2083-09-10|2083-09-10|2026-12-25|2026-12-25|FIXED|NATIONAL|National public holiday|moha-2083
+tamu-lhosar|Tamu Lhosar / Dura Mhaipru Nakuma|2083-09-15|2083-09-15|2026-12-30|2026-12-30|FIXED|NATIONAL|National public holiday|moha-2083
+prithivi-jayanti|Prithivi Jayanti / National Unity Day|2083-09-27|2083-09-27|2027-01-11|2027-01-11|FIXED|NATIONAL|National public holiday|moha-2083
+maghe-sankranti|Maghi Parwa / Maghe Sankranti|2083-10-01|2083-10-01|2027-01-15|2027-01-15|FIXED|NATIONAL|National public holiday|moha-2083
+martyrs-day|Martyrs’ Day|2083-10-16|2083-10-16|2027-01-30|2027-01-30|FIXED|NATIONAL|National public holiday|moha-2083
+sonam-lhosar|Sonam Lhosar|2083-10-24|2083-10-24|2027-02-07|2027-02-07|FIXED|NATIONAL|National public holiday|moha-2083
+basanta-panchami|Basanta Panchami|2083-10-28|2083-10-28|2027-02-11|2027-02-11|FIXED|LIMITED|For educational institutions only|moha-2083
+national-democracy-day|National Democracy Day|2083-11-07|2083-11-07|2027-02-19|2027-02-19|FIXED|NATIONAL|National public holiday|moha-2083
+maha-shivaratri|Maha Shivaratri|2083-11-22|2083-11-22|2027-03-06|2027-03-06|FIXED|NATIONAL|National public holiday|moha-2083
+international-womens-day|International Women’s Day|2083-11-24|2083-11-24|2027-03-08|2027-03-08|FIXED|LIMITED|For women employees only|moha-2083
+gyalpo-loshar|Gyalpo Loshar|2083-11-25|2083-11-25|2027-03-09|2027-03-09|FIXED|NATIONAL|National public holiday|moha-2083
+fagu-purnima|Fagu Purnima|2083-12-07|2083-12-07|2027-03-21|2027-03-21|FIXED|REGIONAL|For 56 Districts of Himalayan and Hilly region|moha-2083
+terai-holi|Terai Holi|2083-12-08|2083-12-08|2027-03-22|2027-03-22|FIXED|REGIONAL|For 21 Districts of Terai Region|moha-2083
+ghode-jatra|Ghode Jatra|2083-12-23|2083-12-23|2027-04-06|2027-04-06|FIXED|LIMITED|In Kathmandu Valley only|moha-2083
+eid-al-fitr|Eid al-Fitr||||TO_BE_ANNOUNCED|NATIONAL|National public holiday; date to be announced|moha-2083
+eid-al-adha|Eid al-Adha||||TO_BE_ANNOUNCED|NATIONAL|National public holiday; date to be announced|moha-2083
+saruwa-pawani|Saruwa Pawani||||TO_BE_ANNOUNCED|LIMITED|For Jhapa, Morang, Sunsari, Siraha and Saptari districts only; date to be announced|moha-2083
+bhoto-jatra|Bhoto Jatra||||TO_BE_ANNOUNCED|LIMITED|In Kathmandu Valley only; date to be announced|moha-2083
+muhammad-jayanti|Muhammad Jayanti||||TO_BE_ANNOUNCED|LIMITED|For Muslims only; date to be announced|moha-2083
+guru-nanak-jayanti|Guru Nanak Jayanti||||TO_BE_ANNOUNCED|LIMITED|For Sikhs only; date to be announced|moha-2083
