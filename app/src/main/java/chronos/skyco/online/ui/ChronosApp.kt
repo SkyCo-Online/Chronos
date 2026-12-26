@@ -1,6 +1,7 @@
 package chronos.skyco.online.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -226,6 +227,12 @@ private fun CalendarScreen(engine: CalendarEngine?) {
     var displayMonth by remember(engine) {
         mutableIntStateOf(todayMapping?.bsDate?.month ?: 1)
     }
+    var selectedAdDate by remember(engine) {
+        mutableStateOf(todayMapping?.adDate ?: engine.toAd(engine.lastYear, 1, 1))
+    }
+    val selectedMapping = remember(engine, selectedAdDate) {
+        runCatching { engine.toBs(selectedAdDate) }.getOrNull()
+    }
 
     val monthDates = remember(engine, displayYear, displayMonth) {
         runCatching { engine.datesInMonth(displayYear, displayMonth) }.getOrDefault(emptyList())
@@ -245,6 +252,7 @@ private fun CalendarScreen(engine: CalendarEngine?) {
         if (newYear in engine.firstYear..engine.lastYear) {
             displayYear = newYear
             displayMonth = newMonth
+            selectedAdDate = engine.toAd(newYear, newMonth, 1)
         }
     }
 
@@ -264,6 +272,45 @@ private fun CalendarScreen(engine: CalendarEngine?) {
             }
             IconButton(onClick = { moveMonth(1) }) {
                 Icon(Icons.Default.ChevronRight, contentDescription = "Next month")
+            }
+        }
+
+        selectedMapping?.let { selected ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        "SELECTED DATE",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        "${selected.bsDate.day} ${monthNames[selected.bsDate.month - 1]} ${selected.bsDate.year} BS",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        selected.adDate.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.ENGLISH)),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        "Data: ${selected.evidence} · Source: ${selected.sources}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (selected.notes.isNotBlank()) {
+                        Text(
+                            selected.notes,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
         }
 
@@ -287,18 +334,20 @@ private fun CalendarScreen(engine: CalendarEngine?) {
                     Spacer(Modifier.fillMaxWidth().height(62.dp))
                 } else {
                     val isToday = item.adDate == today
+                    val isSelected = item.adDate == selectedAdDate
                     Surface(
-                        modifier = Modifier.fillMaxWidth().height(62.dp),
+                        modifier = Modifier.fillMaxWidth().height(62.dp)
+                            .clickable { selectedAdDate = item.adDate },
                         shape = RoundedCornerShape(13.dp),
-                        color = if (isToday) MaterialTheme.colorScheme.primaryContainer
+                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer
                             else MaterialTheme.colorScheme.surface
                     ) {
                         Column(Modifier.fillMaxSize().padding(6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center) {
                             Text(item.bsDate.day.toString(),
-                                fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isToday) MaterialTheme.colorScheme.onPrimaryContainer
+                                fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
                                     else MaterialTheme.colorScheme.onSurface)
                             Text(item.adDate.dayOfMonth.toString(),
                                 style = MaterialTheme.typography.labelSmall,
