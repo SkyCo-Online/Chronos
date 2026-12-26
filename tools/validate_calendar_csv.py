@@ -17,20 +17,38 @@ def main() -> None:
     if not rows:
         raise SystemExit("Calendar CSV is empty.")
 
+    required_columns = {
+        "bs_year",
+        "baisakh1_ad",
+        *MONTH_COLUMNS,
+        "evidence",
+        "sources",
+        "notes",
+    }
+    missing_columns = required_columns.difference(rows[0].keys())
+    if missing_columns:
+        raise SystemExit(
+            "Calendar CSV is missing required columns: "
+            + ", ".join(sorted(missing_columns))
+        )
+
     previous = None
     for row in rows:
         year = int(row["bs_year"])
         anchor = date.fromisoformat(row["baisakh1_ad"])
         lengths = [int(row[column]) for column in MONTH_COLUMNS]
         evidence = row["evidence"]
+        sources = row["sources"].strip()
+
+        if not sources:
+            raise SystemExit(f"BS {year}: source references are missing.")
+        if evidence not in ALLOWED_EVIDENCE:
+            raise SystemExit(f"BS {year}: unknown evidence label {evidence!r}.")
 
         if any(days < 29 or days > 32 for days in lengths):
             raise SystemExit(f"BS {year}: month length outside 29–32 days.")
         if sum(lengths) not in (365, 366):
             raise SystemExit(f"BS {year}: expected 365 or 366 days.")
-        if evidence not in ALLOWED_EVIDENCE:
-            raise SystemExit(f"BS {year}: unknown evidence label {evidence!r}.")
-
         if previous is not None:
             previous_year, previous_anchor, previous_days = previous
             if year != previous_year + 1:
