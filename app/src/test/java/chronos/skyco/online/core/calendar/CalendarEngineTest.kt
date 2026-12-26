@@ -11,6 +11,7 @@ class CalendarEngineTest {
         baisakh1Ad = LocalDate.of(2026, 4, 14),
         monthLengths = listOf(31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30),
         evidence = "verified",
+        sources = "test-fixture",
         notes = "test fixture"
     )
     private val engine = CalendarEngine(listOf(fixtureYear))
@@ -53,5 +54,19 @@ class CalendarEngineTest {
     @Test
     fun preservesEvidenceLabel() {
         assertEquals("verified", engine.toBs(LocalDate.of(2026, 4, 14)).evidence)
+    }
+
+    @Test
+    fun preservesSourceReferencesInBothConversionDirections() {
+        val mapping = engine.toBs(LocalDate.of(2026, 12, 27))
+        assertEquals("test-fixture", mapping.sources)
+        assertEquals("test-fixture", engine.sourcesFor(2083))
+    }
+
+    @Test
+    fun rejectsCalendarYearsWithoutSourceReferences() {
+        assertThrows(IllegalArgumentException::class.java) {
+            CalendarEngine(listOf(fixtureYear.copy(sources = " ")))
+        }
     }
 }
