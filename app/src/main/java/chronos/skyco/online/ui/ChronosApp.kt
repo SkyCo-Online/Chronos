@@ -1,6 +1,7 @@
 package chronos.skyco.online.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -48,7 +51,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import chronos.skyco.online.core.calendar.CalendarEngine
+import chronos.skyco.online.core.calendar.BsDate
 import chronos.skyco.online.core.calendar.DateMapping
+import chronos.skyco.online.data.PublicHoliday
+import chronos.skyco.online.data.PublicHolidayCoverage
+import chronos.skyco.online.data.PublicHolidayDateStatus
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.time.format.DateTimeFormatter
@@ -67,7 +74,7 @@ private val monthNames = listOf(
 private val weekDays = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 
 @Composable
-fun ChronosApp(engine: CalendarEngine?) {
+fun ChronosApp(engine: CalendarEngine?, publicHolidays: List<PublicHoliday> = emptyList()) {
     var selectedTab by remember { mutableStateOf(AppTab.HOME) }
 
     Scaffold(
@@ -97,10 +104,7 @@ fun ChronosApp(engine: CalendarEngine?) {
                 AppTab.HOME -> HomeScreen(engine)
                 AppTab.CALENDAR -> CalendarScreen(engine)
                 AppTab.CONVERT -> ConverterScreen(engine)
-                AppTab.EVENTS -> PlaceholderScreen(
-                    "Events",
-                    "Festival listings, holiday sources, countdowns and personal events are planned for the next milestone."
-                )
+                AppTab.EVENTS -> EventsScreen(publicHolidays, calendarDataAvailable = engine != null)
                 AppTab.SETTINGS -> PlaceholderScreen(
                     "Settings",
                     "Language, appearance, privacy and local backup controls will be added in a later milestone."
@@ -226,6 +230,12 @@ private fun CalendarScreen(engine: CalendarEngine?) {
     var displayMonth by remember(engine) {
         mutableIntStateOf(todayMapping?.bsDate?.month ?: 1)
     }
+    var selectedAdDate by remember(engine) {
+        mutableStateOf(todayMapping?.adDate ?: engine.toAd(engine.lastYear, 1, 1))
+    }
+    val selectedMapping = remember(engine, selectedAdDate) {
+        runCatching { engine.toBs(selectedAdDate) }.getOrNull()
+    }
 
     val monthDates = remember(engine, displayYear, displayMonth) {
         runCatching { engine.datesInMonth(displayYear, displayMonth) }.getOrDefault(emptyList())
@@ -245,6 +255,7 @@ private fun CalendarScreen(engine: CalendarEngine?) {
         if (newYear in engine.firstYear..engine.lastYear) {
             displayYear = newYear
             displayMonth = newMonth
+            selectedAdDate = engine.toAd(newYear, newMonth, 1)
         }
     }
 
@@ -264,6 +275,45 @@ private fun CalendarScreen(engine: CalendarEngine?) {
             }
             IconButton(onClick = { moveMonth(1) }) {
                 Icon(Icons.Default.ChevronRight, contentDescription = "Next month")
+            }
+        }
+
+        selectedMapping?.let { selected ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        "SELECTED DATE",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        "${selected.bsDate.day} ${monthNames[selected.bsDate.month - 1]} ${selected.bsDate.year} BS",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        selected.adDate.format(DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.ENGLISH)),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        "Data: ${selected.evidence} · Source: ${selected.sources}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (selected.notes.isNotBlank()) {
+                        Text(
+                            selected.notes,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
         }
 
@@ -287,18 +337,20 @@ private fun CalendarScreen(engine: CalendarEngine?) {
                     Spacer(Modifier.fillMaxWidth().height(62.dp))
                 } else {
                     val isToday = item.adDate == today
+                    val isSelected = item.adDate == selectedAdDate
                     Surface(
-                        modifier = Modifier.fillMaxWidth().height(62.dp),
+                        modifier = Modifier.fillMaxWidth().height(62.dp)
+                            .clickable { selectedAdDate = item.adDate },
                         shape = RoundedCornerShape(13.dp),
-                        color = if (isToday) MaterialTheme.colorScheme.primaryContainer
+                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer
                             else MaterialTheme.colorScheme.surface
                     ) {
                         Column(Modifier.fillMaxSize().padding(6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center) {
                             Text(item.bsDate.day.toString(),
-                                fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isToday) MaterialTheme.colorScheme.onPrimaryContainer
+                                fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
                                     else MaterialTheme.colorScheme.onSurface)
                             Text(item.adDate.dayOfMonth.toString(),
                                 style = MaterialTheme.typography.labelSmall,
@@ -402,6 +454,121 @@ private fun ConverterScreen(engine: CalendarEngine?) {
         )
     }
 }
+
+
+@Composable
+private fun EventsScreen(publicHolidays: List<PublicHoliday>, calendarDataAvailable: Boolean) {
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            "Government & public holidays",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            "2083 BS · Nepal Ministry of Home Affairs",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Text(
+            "This notice applies to government offices and public entities. Some holidays are limited by location or eligibility; Saturdays are not listed.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (!calendarDataAvailable) {
+            Text(
+                "Calendar conversion data is unavailable; the published date references are still shown below.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+        if (publicHolidays.isEmpty()) {
+            Text(
+                "The bundled public-holiday catalogue could not be loaded.",
+                style = MaterialTheme.typography.bodyMedium
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(publicHolidays, key = { it.id }) { holiday ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    ) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Text(
+                                holiday.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            val dateLabel = when (holiday.dateStatus) {
+                                PublicHolidayDateStatus.TO_BE_ANNOUNCED ->
+                                    "Date to be announced by the Government"
+                                PublicHolidayDateStatus.FIXED -> {
+                                    val bsStart = requireNotNull(holiday.bsStart)
+                                    val bsEnd = requireNotNull(holiday.bsEnd)
+                                    val adStart = requireNotNull(holiday.adStart)
+                                    val adEnd = requireNotNull(holiday.adEnd)
+                                    val bsLabel = if (bsStart == bsEnd) {
+                                        formatBsDate(bsStart)
+                                    } else {
+                                        "${formatBsDate(bsStart)} – ${formatBsDate(bsEnd)}"
+                                    }
+                                    val adLabel = if (adStart == adEnd) {
+                                        formatAdDate(adStart)
+                                    } else {
+                                        "${formatAdDate(adStart)} – ${formatAdDate(adEnd)}"
+                                    }
+                                    "$bsLabel · $adLabel"
+                                }
+                            }
+                            Text(
+                                dateLabel,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            val coverageLabel = when (holiday.coverage) {
+                                PublicHolidayCoverage.NATIONAL -> "Nationwide"
+                                PublicHolidayCoverage.REGIONAL -> "Regional"
+                                PublicHolidayCoverage.LIMITED -> "Limited audience or location"
+                            }
+                            Text(
+                                "$coverageLabel · ${holiday.remark}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                "Source: ${holiday.sourceId}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        Text(
+            "Source IDs identify the original federal notice and later government, provincial or published calendar updates.",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+private fun formatBsDate(date: BsDate): String {
+    val monthName = monthNames.getOrNull(date.month - 1) ?: "Month ${date.month}"
+    return "${date.day} $monthName ${date.year} BS"
+}
+
+private fun formatAdDate(date: LocalDate): String =
+    date.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH))
 
 @Composable
 private fun PlaceholderScreen(title: String, description: String) {

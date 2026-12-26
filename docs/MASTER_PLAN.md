@@ -1,0 +1,269 @@
+# CHRONOS — authoritative P1–P9 master plan
+
+**Last reviewed:** 27 December 2026  
+**Repository:** [SkyCo-Online/Chronos](https://github.com/SkyCo-Online/Chronos)  
+**Current branch for active work:** `feature/calendar-date-selection`  
+**Application ID:** `chronos.skyco.online`  
+**Project owner:** SkyCo
+
+This is the single delivery-status record for CHRONOS. Update it whenever a material implementation, verification result, risk, or scope decision changes. The product requirements remain defined by the CHRONOS product specification; this document records the evidence-based delivery plan against those requirements.
+
+## 1. Project identification and classification
+
+CHRONOS is an independent Android Bikram Sambat and Gregorian calendar/date-utility application. Its intended operating model is local-first and offline for core calendar functions, with bundled calendar data and user-owned device storage.
+
+**Maturity classification: EXISTING — work underway.** The repository is not a blank starter. It already contains a Kotlin/Jetpack Compose application, a year-table-based BS/AD conversion engine, a bundled calendar dataset, initial dashboard/month/converter screens, JVM unit tests, CSV validation, and a GitHub Actions build pipeline. Preserve this implementation and extend it incrementally.
+
+**Current project status: IN PROGRESS.** CI has successfully validated the bundled CSV, run the current JVM unit-test task, assembled a debug APK, and uploaded that APK as a workflow artifact. This is not proof of device installation, runtime correctness on a physical device, or production readiness.
+
+## 2. Baseline inventory — inspected 27 December 2026
+
+| Area | Evidence in repository | Baseline status |
+|---|---|---|
+| Android project | Kotlin, Jetpack Compose, Gradle Kotlin DSL; namespace/application ID `chronos.skyco.online`; min API 26 | COMPLETE — UNVERIFIED on device |
+| Main navigation | Home, Calendar, Convert, Events, Settings tabs | PARTIAL |
+| Home dashboard | Current Gregorian date and a BS mapping with evidence/source information | IMPLEMENTED |
+| Monthly calendar | BS monthly grid with Gregorian day equivalents and month navigation | IMPLEMENTED; selected-date detail added on feature branch |
+| Date conversion | BS↔AD using explicit annual month lengths and Gregorian anchors | IMPLEMENTED |
+| Calendar data | 109 rows, BS 1975–2083; annual evidence and source fields | PARTIAL against planned 1975–2100 scope |
+| Calendar engine | Rejects unsupported dates; validates year sequence, anchor continuity, month counts, day lengths and evidence values | IMPLEMENTED; broader validation required |
+| Events and public holidays | Offline Events screen and 2083 source-labelled public-holiday snapshot (39 rows) | PARTIAL — federal notice, later date announcements and two provincial additions; wider festival and multi-year coverage pending |
+| Age/date-difference calculators | No implementation found in inspected source tree | NOT STARTED |
+| Personal events/bookmarks | No local user-data implementation found | NOT STARTED |
+| Database/preferences | No Room or DataStore implementation found in inspected source tree | NOT STARTED |
+| Home-screen widgets | No Glance widget implementation found in inspected source tree | NOT STARTED |
+| Localisation | Main UI strings inspected are English; complete Nepali UI not implemented | NOT STARTED |
+| Themes | Initial Compose theme exists; full Light/Dark/AMOLED selection not implemented | PARTIAL |
+| Backup/restore | No local export/restore implementation found | NOT STARTED |
+| Privacy | Initial manifest requests no internet, location, contacts or account permissions | GOOD BASELINE; review again as features are added |
+| Automated checks | Python CSV validator and JVM tests; latest inspected main-branch CI run succeeded | PARTIAL |
+| Device validation/release | Debug APK CI artifact exists; no evidence of emulator/physical-device install, signed release APK or release acceptance | NOT STARTED |
+
+### Existing source and verification evidence
+
+- Main branch commit inspected: `c2f84275a6ed4758588310043b587474985c96f3` (`docs: align setup guide with Android SDK 37.0`).
+- The most recent inspected Android CI run was run 18; all job steps completed successfully, including calendar CSV validation, unit tests, debug APK assembly and artifact upload.
+- The uploaded CI artifact was named `chronos-debug-apk`. It is a debug build artifact, not a signed production release.
+- The current asset has 109 consecutive BS year rows (1975–2083).
+- A comparison of the twelve monthly lengths for every overlapping year against `amitgaru/nepali-datetime` found no month-length differences for 1975–2083. This is an independent cross-check, not proof that every disputed year is officially correct.
+- The current data documentation identifies five disputed years: 1989, 1991, 1993, 2004 and 2062. The app must continue to disclose the stored evidence status and must not turn consensus/disputed data into an “officially verified” claim.
+- The data currently labels BS 2081–2083 as verified against cited panchangs; retain those year-level source references.
+
+## 3. Scope and non-negotiable decisions
+
+### Mandatory product outcomes
+
+1. Accurate BS/AD conversion using explicit, sourced calendar tables; invalid and out-of-range dates must be rejected clearly.
+2. A usable home dashboard, navigable BS monthly calendar, selected-date details and bidirectional converter.
+3. A locally available festival and holiday catalogue which distinguishes officially declared holidays from estimated/customary dates.
+4. Age and date-difference tools, upcoming-event views, and personal important dates.
+5. English and Nepali interface/localisation, including Nepali month/day names and numerals.
+6. Four configurable Android widgets: compact 1×1, today, monthly calendar, and upcoming events.
+7. Local persistence, settings, bookmarks, backup and restore.
+8. Offline operation for core features, privacy-conscious permissions, responsive layouts, and accessible visual themes.
+9. A signed, installable APK tested on a supported Android device or emulator.
+
+### Calendar data gate — do not fabricate support
+
+The product specification targets 1975–2100 BS. The inspected CHRONOS table currently ends at 2083 BS. The separate `nepali-datetime` Apache-2.0 table contains month lengths through 2100 and matches the existing CHRONOS month lengths for the overlapping 1975–2083 rows, but the extra rows do not currently have the annual official provenance required by CHRONOS's accuracy policy.
+
+As of this review, the Nepal Panchanga Nirnayak Bikas Samiti had published a notice seeking submissions for the BS 2084 panchang. No approved BS 2084 panchang was located in the inspected official material. Therefore:
+- do not append 2084–2100 values and label them verified;
+- keep the currently supported table bounded by its actual data;
+- when official annual panchangs become available, add each year only after independent checking and record its source and evidence status;
+- if provisional/consensus future mappings are ever added, keep them visibly distinct from official/verified mappings and obtain an explicit product decision before doing so.
+
+### Reference-product boundary
+
+The public Nepali Gatey repository inspected is a product/reference page, not an open-source Android code repository. Its licence is proprietary and restricts copying and reverse engineering. CHRONOS must not copy its implementation, source, APK, brand assets or proprietary design. Use only broad product-level requirements already in CHRONOS's own specification; use independently licensed/open sources with attribution when incorporating third-party code or data.
+
+## 4. P1–P9 delivery roadmap and gates
+
+Gate labels: **PASS**, **CONDITIONAL PASS**, **HOLD**, **NOT APPLICABLE**. Task statuses use **NOT STARTED**, **IN PROGRESS**, **COMPLETE — UNVERIFIED**, **COMPLETE — VERIFIED**, **BLOCKED**, **ON HOLD**, **NOT APPLICABLE**.
+
+### P1 — Discovery, inspection and baseline audit
+**Objective:** Understand the real implementation and preserve sound existing work.  
+**Current gate: CONDITIONAL PASS.**
+
+Completed from accessible evidence:
+- inspected the product specification and this repository's file tree, app configuration, manifest, calendar engine, repository parser, UI, tests, CSV asset, build workflow, README and data/third-party notices;
+- confirmed an existing codebase and successful CI history;
+- identified missing product areas and the current dataset/provenance boundary.
+
+Remaining:
+- inspect and run the app on an Android emulator/device;
+- inspect the actual rendered user journey at representative screen sizes;
+- verify the delivered CI artifact can be installed and launched.
+
+P1 exit evidence: source inventory, current CI run, and this baseline. The gate is conditional because runtime/device inspection is unavailable in the current connected environment.
+
+### P2 — Strategy, requirements and master planning
+**Objective:** Convert the existing product specification into a sequenced, measurable delivery plan.  
+**Current gate: CONDITIONAL PASS.**
+
+This document consolidates the current baseline, stage order, priorities, acceptance criteria, risks and release requirements. The original CHRONOS specification remains the product scope authority. Refine this plan when product decisions or new official calendar sources change the supported scope.
+
+### P3 — Architecture, design and foundations
+**Objective:** Complete foundations without rewriting working code.  
+**Current gate: HOLD.**
+
+Required work:
+- retain the Kotlin/Compose + MVVM direction and existing calendar engine;
+- decide and implement the local data model for festivals, holidays, personal events and bookmarks;
+- add Room for structured user/event data and DataStore for preferences as specified;
+- establish repository/view-model boundaries where required by growing features;
+- establish English/Nepali string resources, numeral formatting and theme tokens;
+- plan Android Glance widget data/update architecture and safe backup format;
+- record source/licence provenance for every bundled external dataset and dependency.
+
+Exit evidence: architecture and data decisions documented, required build foundations present, and foundation tests pass.
+
+### P4 — Core implementation and execution
+**Objective:** Build the primary user-facing functionality.  
+**Current gate: HOLD.**
+
+Work packages, in dependency order:
+1. Date-selection and date-details code is implemented on the feature branch and passes CI build/tests; emulator/physical-device interaction verification remains outstanding.
+2. Calendar engine/data coverage is implemented and CI-verified against the actual bundled CSV: every supported date round-trips both ways, Gregorian dates are contiguous, range boundaries reject correctly, and five independent published conversion examples pass.
+3. Implement complete calendar navigation and date-detail interactions.
+4. Implement the dashboard's upcoming-event/holiday summaries after the sourced event dataset exists.
+5. Implement the age calculator and date-difference calculator using the calendar engine's verified mapping.
+6. Implement English/Nepali localisation and Nepali numeral/month/weekday rendering.
+7. Implement remaining festivals, future annual notices, upcoming-event summaries and personal important dates. The 2083 MOHA snapshot is bundled with later Eid al-Adha and Muhammad Jayanti announcements, Bhoto Jatra's observed date, Guru Nanak Jayanti's published calendar date, and separate Koshi/Madhesh Siruwa additions. The asset has 39 source-labelled records: 37 dated and two still pending (federal Eid al-Fitr and federal Siruwa Pawani); see `docs/CALENDAR_EVENTS.md`.
+8. Add persistence, bookmarks and local backup/restore.
+9. Implement the four widgets and configuration.
+
+Build in small feature branches/PRs; do not merge an unverified feature to `main`.
+
+### P5 — Feature completeness, integration and functional validation
+**Objective:** Make the required components work together end to end.  
+**Current gate: HOLD.**
+
+Acceptance work:
+- test both conversion directions and round-trips across every supported day;
+- validate year/month transitions and range boundaries;
+- verify event dates, event categories, source labels, holiday status and countdowns;
+- verify personal events/bookmarks persist through process restart;
+- verify backup/restore integrity and failure handling;
+- verify widgets render the same dates/events as the app and refresh after time/date changes and device restart;
+- verify every required main and secondary navigation flow;
+- verify missing/out-of-range/invalid data produces safe, understandable UI.
+
+### P6 — Comprehensive quality and risk assurance
+**Objective:** Test the actual app against quality and risk requirements.  
+**Current gate: HOLD.**
+
+Required evidence:
+- automated unit/integration tests for the calendar engine, data parsing, persistence, calculators and event resolution;
+- emulator and physical-device journey checks where available;
+- Android 8.0+ compatibility sampling and layout checks;
+- accessibility review (contrast, touch targets, labels, text scaling and screen reader basics);
+- offline/airplane-mode operation;
+- permissions/privacy audit after each new dependency or feature;
+- startup, scrolling, conversion and widget refresh performance checks;
+- backup/restore and restart/recovery checks;
+- severity-ranked defect register with retest results.
+
+The existing CI pass is a useful baseline, not a P6 pass.
+
+### P7 — Optimisation, polish and final acceptance
+**Objective:** Deliver a coherent, accessible and polished experience.  
+**Current gate: HOLD.**
+
+Required work:
+- review Home, Calendar, Convert, Events, calculators, Settings and widgets as one coherent product;
+- finish theme selection (Light, Dark, AMOLED/pitch black) and customisation;
+- review small-screen layouts, larger screens, text scaling, empty/error/loading states and navigation;
+- remove unfinished placeholders and inconsistent copy;
+- complete final acceptance journeys in both languages;
+- record residual limitations and obtain product acceptance.
+
+### P8 — Release, deployment and delivery
+**Objective:** Produce and verify the installable Android release.  
+**Current gate: HOLD.**
+
+Required work:
+- validate release configuration, versioning, package identity, signing and permissions;
+- produce a signed APK (and optional AAB only if distribution requires it);
+- install the release on a real device or emulator;
+- test first launch, updates/upgrade where applicable, offline operation, widgets, persistence and backup restore;
+- publish release notes, checksums and required third-party notices;
+- retain a reproducible build record and rollback/recovery instructions.
+
+A CI debug artifact does not satisfy this gate.
+
+### P9 — Final verification and closeout
+**Objective:** Verify the full project and establish maintenance.  
+**Current gate: HOLD.**
+
+Required work:
+- audit all mandatory requirements against evidence;
+- confirm all applicable P1–P8 gates and close or formally accept remaining issues;
+- consolidate documentation and change history;
+- establish responsibility for calendar-data updates, official holiday updates, security/dependency updates and user feedback;
+- separate post-release enhancements from original release requirements;
+- publish a final acceptance/closeout report.
+
+## 5. Immediate priority queue
+
+| Priority | Work item | Why it comes next | Status |
+|---|---|---|---|
+| P0 | Complete calendar date selection and details; run CI | Directly completes already-specified calendar interactions without rework | COMPLETE — CI VERIFIED; DEVICE QA PENDING |
+| P0 | Expand data/engine boundary and round-trip tests | Calendar accuracy is the highest-risk core dependency | COMPLETE — VERIFIED IN CI |
+| P0 | Keep future years blocked pending official source validation | Prevents a false 1975–2100 accuracy claim | ON HOLD |
+| P1 | Source and implement official/expected festival and holiday records | Required for Events and Home summaries | IN PROGRESS — 2083 federal notice plus later announcements and province gazettes bundled; 39 records (37 dated, 2 pending); wider festival and annual coverage remains pending |
+| P1 | Add age and date-difference calculators | Required date utilities using the existing engine | NOT STARTED |
+| P1 | Add Nepali/English localisation and numerals | Required core experience | NOT STARTED |
+| P1 | Add local persistence, personal dates, bookmarks and backup/restore | Required offline user-owned data | NOT STARTED |
+| P1 | Add the four Android widgets and refresh/restart tests | Major product requirement | NOT STARTED |
+| P2 | Device QA, accessibility/performance review and signed release | Required to move from buildable source to a verified APK | NOT STARTED |
+
+## 6. Acceptance criteria
+
+CHRONOS is not release-ready until all mandatory criteria below have evidence:
+
+- **Calendar accuracy:** Every supported date has a source-backed mapping. BS→AD and AD→BS round-trip correctly for every supported day; invalid month/day and out-of-range inputs fail explicitly. Year anchors and adjacent dates are continuous. Known published reference dates pass.
+- **Data integrity:** Calendar, event and holiday records retain source/evidence/status metadata. Official holidays are distinguishable from expected/customary observances. No fabricated future dates. The 2083 source-labelled catalogue has 39 records: 37 dated and two to-be-announced (federal Eid al-Fitr and federal Siruwa Pawani). Automated tests cross-check both BS endpoints of every dated record against the bundled calendar engine and reject guessed pending dates.
+- **Core experience:** Dashboard, monthly calendar, selection/details, converter, events, calculators, personal dates and settings work as complete journeys.
+- **Localisation:** English and Nepali are complete for all release screens, including month names, weekdays, event names and numerals.
+- **Offline/privacy:** Core app works in airplane mode. No account, remote calendar dependency or unnecessary permission is introduced. Any optional update mechanism must be clearly separated from core operation and documented.
+- **Persistence:** Personal data and settings survive process/device restart. Export/restore preserves data and fails safely on invalid backups.
+- **Widgets:** All four widgets render correct data, respect configured theme/appearance, update appropriately, open the right app screen and recover after restart.
+- **Quality:** Critical/high issues resolved or explicitly accepted; accessibility, representative device layouts, performance and error handling reviewed.
+- **Release:** Signed APK installs and launches on supported Android; smoke tests pass; release notes and third-party notices are included.
+
+## 7. Risks, dependencies and decisions
+
+| ID | Risk / dependency | Severity | Control / current decision |
+|---|---|---|---|
+| R1 | Product target 1975–2100 exceeds the currently verified CHRONOS dataset (1975–2083) | CRITICAL | Do not claim full target coverage; extend only with sourced and validated annual data |
+| R2 | Future BS panchangs may not yet be approved/published | HIGH | Check NPNS and Ministry of Home Affairs publications before adding future mappings/holidays |
+| R3 | Five historical years are marked disputed in the existing source data | HIGH | Preserve disputed status; research and document adjudication before changing the selected mapping |
+| R4 | Current CI success could be mistaken for device/release validation | HIGH | Require emulator/physical install and runtime QA before P8 |
+| R5 | Event/holiday dates can change and carry different official status | HIGH | Store status, authority/source, publication date and last review; distinguish official from expected |
+| R6 | New widgets/background update work can introduce battery/performance issues | MEDIUM | Use efficient scheduling; measure real widget refresh behaviour |
+| R7 | Local backup can expose personal data if handled carelessly | HIGH | Keep export local, avoid remote upload, document format and protect temporary files |
+
+### Key technical decisions
+
+- Continue with Kotlin, Jetpack Compose, Gradle and the existing table-driven conversion engine.
+- Retain bundled/offline calendar data. Do not replace it with a runtime API.
+- Keep evidence/source metadata visible in diagnostics or date details.
+- Keep the current 1975–2083 range until later years pass the same provenance and validation gate.
+- Use a feature branch and CI for meaningful changes; no direct, unreviewed main-branch commits.
+- No code or assets from proprietary Nepali Gatey will be copied.
+
+## 8. Sources of truth
+
+- Product requirements: CHRONOS project specification supplied for this project.
+- Process and gate policy: Universal P1–P9 Project Excellence Framework supplied for this project.
+- Repository implementation and status: [SkyCo-Online/Chronos](https://github.com/SkyCo-Online/Chronos).
+- Existing dataset provenance: `docs/CALENDAR_DATA.md` and `THIRD_PARTY_NOTICES.md` in the repository.
+- Current cross-check source: [amitgaru/nepali-datetime](https://github.com/amitgaru/nepali-datetime) (Apache-2.0; use as a comparator, not as proof that unapproved future years are official).
+- Official panchang authority to monitor: [Nepal Panchanga Nirnayak Bikas Samiti](https://npns.gov.np/).
+- Public holiday sources to monitor: Nepal Ministry of Home Affairs official notices and applicable provincial gazettes; retain scope and source provenance when provincial dates are included.
+
+## 9. Change log
+
+- **27 Dec 2026:** Initial evidence-based P1–P9 baseline consolidated from the supplied requirements and inspected GitHub repository. Confirmed the existing 1975–2083 table has identical month-length rows to the independent `nepali-datetime` table for the overlapping years. Recorded the 2084+ provenance hold. Added selected-date interaction and exhaustive dataset round-trip/reference tests on `feature/calendar-date-selection`. CI run 51990746868 passed CSV validation, JVM unit tests, debug APK assembly and artifact upload for commit `1c805e086280f7dcefde04eca6b572e0983d8790`; UI interaction still requires device QA.
+- **27 Dec 2026:** Added the offline Events screen, 2083 federal public-holiday snapshot, parser validation and full BS/AD tests. Android CI run 51993617190 passed on commit `f411f1b41a495cbc9fff64ae926d952dc7306c27`. Later government announcements, published date information and provincial gazettes were reconciled in the source-labelled 39-record catalogue (37 dated, two pending). The complete revised code/data snapshot passed Android CI run **#40 / 51994282885** on commit `4fb51b5ebdabb2f4c21497f01130a6f73dbb15c9`: CSV validation, JVM unit tests, debug APK assembly and artifact upload. The master-plan-only evidence update is a later PR head and is rechecked by its own workflow run.
