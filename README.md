@@ -40,7 +40,7 @@ See [Calendar data notes](docs/CALENDAR_DATA.md) and [third-party notices](THIRD
 
 Open the project in a recent Android Studio version with JDK 17 and Android SDK 36 installed. The Gradle build is pinned to the compatible versions in the version catalog and CI workflow.
 
-To build from a machine with Gradle 9.6.0 installed:
+To build from a machine with Gradle 9.9.3 installed:
 
 ```bash
 gradle :app:assembleDebug
