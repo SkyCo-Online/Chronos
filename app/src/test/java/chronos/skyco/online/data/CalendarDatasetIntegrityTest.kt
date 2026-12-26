@@ -75,6 +75,27 @@ class CalendarDatasetIntegrityTest {
     }
 
     @Test
+    fun matchesIndependentPublishedConversionExamples() {
+        val engine = loadBundledEngine()
+        val referenceDates = listOf(
+            Triple(2013, 2, 8) to java.time.LocalDate.of(1956, 5, 21),
+            Triple(2051, 10, 1) to java.time.LocalDate.of(1995, 1, 15),
+            Triple(2076, 6, 27) to java.time.LocalDate.of(2019, 10, 14),
+            Triple(2077, 4, 4) to java.time.LocalDate.of(2020, 7, 19),
+            Triple(2081, 3, 31) to java.time.LocalDate.of(2024, 7, 15)
+        )
+
+        referenceDates.forEach { (bsParts, expectedAd) ->
+            val (year, month, day) = bsParts
+            assertEquals(expectedAd, engine.toAd(year, month, day))
+            assertEquals(
+                chronos.skyco.online.core.calendar.BsDate(year, month, day),
+                engine.toBs(expectedAd).bsDate
+            )
+        }
+    }
+
+    @Test
     fun rejectsTheGregorianDayImmediatelyAfterTheBundledRange() {
         val engine = loadBundledEngine()
         val lastDate = engine.datesInMonth(engine.lastYear, 12).last()
