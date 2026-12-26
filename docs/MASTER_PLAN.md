@@ -27,7 +27,7 @@ CHRONOS is an independent Android Bikram Sambat and Gregorian calendar/date-util
 | Date conversion | BS↔AD using explicit annual month lengths and Gregorian anchors | IMPLEMENTED |
 | Calendar data | 109 rows, BS 1975–2083; annual evidence and source fields | PARTIAL against planned 1975–2100 scope |
 | Calendar engine | Rejects unsupported dates; validates year sequence, anchor continuity, month counts, day lengths and evidence values | IMPLEMENTED; broader validation required |
-| Events and public holidays | Offline Events screen and 2083 MOHA public-holiday snapshot (37 rows) | PARTIAL — one annual government notice bundled; wider festival and multi-year coverage pending |
+| Events and public holidays | Offline Events screen and 2083 source-labelled public-holiday snapshot (39 rows) | PARTIAL — federal notice, later date announcements and two provincial additions; wider festival and multi-year coverage pending |
 | Age/date-difference calculators | No implementation found in inspected source tree | NOT STARTED |
 | Personal events/bookmarks | No local user-data implementation found | NOT STARTED |
 | Database/preferences | No Room or DataStore implementation found in inspected source tree | NOT STARTED |
