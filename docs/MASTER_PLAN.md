@@ -123,8 +123,8 @@ Exit evidence: architecture and data decisions documented, required build founda
 **Current gate: HOLD.**
 
 Work packages, in dependency order:
-1. Finish the date-selection and date-details flow in the calendar.
-2. Expand calendar engine/data tests for all supplied dates, all year/month boundaries, both conversion directions and known external reference dates (implemented in the current PR; CI verification pending).
+1. Date-selection and date-details code is implemented on the feature branch and passes CI build/tests; emulator/physical-device interaction verification remains outstanding.
+2. Calendar engine/data coverage is implemented and CI-verified against the actual bundled CSV: every supported date round-trips both ways, Gregorian dates are contiguous, range boundaries reject correctly, and five independent published conversion examples pass.
 3. Implement complete calendar navigation and date-detail interactions.
 4. Implement the dashboard's upcoming-event/holiday summaries after the sourced event dataset exists.
 5. Implement the age calculator and date-difference calculator using the calendar engine's verified mapping.
@@ -208,8 +208,8 @@ Required work:
 
 | Priority | Work item | Why it comes next | Status |
 |---|---|---|---|
-| P0 | Complete calendar date selection and details; run CI | Directly completes already-specified calendar interactions without rework | IN PROGRESS |
-| P0 | Expand data/engine boundary and round-trip tests | Calendar accuracy is the highest-risk core dependency | IN PROGRESS |
+| P0 | Complete calendar date selection and details; run CI | Directly completes already-specified calendar interactions without rework | COMPLETE — CI VERIFIED; DEVICE QA PENDING |
+| P0 | Expand data/engine boundary and round-trip tests | Calendar accuracy is the highest-risk core dependency | COMPLETE — VERIFIED IN CI |
 | P0 | Keep future years blocked pending official source validation | Prevents a false 1975–2100 accuracy claim | ON HOLD |
 | P1 | Source and implement official/expected festival and holiday records | Required for Events and Home summaries | NOT STARTED |
 | P1 | Add age and date-difference calculators | Required date utilities using the existing engine | NOT STARTED |
@@ -265,4 +265,4 @@ CHRONOS is not release-ready until all mandatory criteria below have evidence:
 
 ## 9. Change log
 
-- **27 Dec 2026:** Initial evidence-based P1–P9 baseline consolidated from the supplied requirements and inspected GitHub repository. Confirmed the existing 1975–2083 table has identical month-length rows to the independent `nepali-datetime` table for the overlapping years. Recorded the 2084+ provenance hold. Added selected-date interaction and exhaustive dataset round-trip/reference tests on `feature/calendar-date-selection`; branch CI verification pending.
+- **27 Dec 2026:** Initial evidence-based P1–P9 baseline consolidated from the supplied requirements and inspected GitHub repository. Confirmed the existing 1975–2083 table has identical month-length rows to the independent `nepali-datetime` table for the overlapping years. Recorded the 2084+ provenance hold. Added selected-date interaction and exhaustive dataset round-trip/reference tests on `feature/calendar-date-selection`. CI run 51990746868 passed CSV validation, JVM unit tests, debug APK assembly and artifact upload for commit `1c805e086280f7dcefde04eca6b572e0983d8790`; UI interaction still requires device QA.
