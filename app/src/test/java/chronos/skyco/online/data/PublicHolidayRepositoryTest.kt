@@ -68,11 +68,11 @@ class PublicHolidayRepositoryTest {
 
         assertEquals(LocalDate.of(2026, 10, 17), dashain.adStart)
         assertEquals(LocalDate.of(2026, 10, 23), dashain.adEnd)
-        assertEquals(7, ChronoUnit.DAYS.between(dashain.adStart, dashain.adEnd).toInt() + 1)
+        assertEquals(7, ChronoUnit.DAYS.between(requireNotNull(dashain.adStart), requireNotNull(dashain.adEnd)).toInt() + 1)
 
         assertEquals(LocalDate.of(2026, 11, 8), tihar.adStart)
         assertEquals(LocalDate.of(2026, 11, 12), tihar.adEnd)
-        assertEquals(5, ChronoUnit.DAYS.between(tihar.adStart, tihar.adEnd).toInt() + 1)
+        assertEquals(5, ChronoUnit.DAYS.between(requireNotNull(tihar.adStart), requireNotNull(tihar.adEnd)).toInt() + 1)
     }
 
     @Test
