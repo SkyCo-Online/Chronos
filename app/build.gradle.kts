@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "chronos.skyco.online"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "chronos.skyco.online"
