@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import chronos.skyco.online.core.calendar.CalendarEngine
 import chronos.skyco.online.core.calendar.DateMapping
 import java.time.LocalDate
+import java.time.format.TextStyle
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -364,11 +365,11 @@ private fun ConverterScreen(engine: CalendarEngine?) {
                         if (direction == ConversionDirection.BS_TO_AD) {
                             val bsYear = parts[0].toInt()
                             val ad = engine.toAd(bsYear, parts[1].toInt(), parts[2].toInt())
-                            "AD $ad\nData evidence: ${engine.evidenceFor(bsYear)}\nSource references: ${engine.sourcesFor(bsYear)}"
+                            "AD $ad\nWeekday: ${ad.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)}\nData evidence: ${engine.evidenceFor(bsYear)}\nSource references: ${engine.sourcesFor(bsYear)}"
                         } else {
                             val mapping = engine.toBs(LocalDate.parse(input.trim()))
                             val bs = mapping.bsDate
-                            "BS ${bs.year}-${bs.month.toString().padStart(2, '0')}-${bs.day.toString().padStart(2, '0')}\nData evidence: ${mapping.evidence}\nSource references: ${mapping.sources}"
+                            "BS ${bs.year}-${bs.month.toString().padStart(2, '0')}-${bs.day.toString().padStart(2, '0')}\nWeekday: ${mapping.adDate.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)}\nData evidence: ${mapping.evidence}\nSource references: ${mapping.sources}"
                         }
                     }.onSuccess {
                         output = it
