@@ -11,12 +11,13 @@ object CalendarRepository {
             reader.readLines()
                 .drop(1)
                 .filter(String::isNotBlank)
-                .map(::parseRow)
+                .map(::parseCalendarRow)
         }
         return CalendarEngine(yearRows)
     }
+}
 
-    private fun parseRow(line: String): CalendarYear {
+internal fun parseCalendarRow(line: String): CalendarYear {
         val columns = line.split(',')
         require(columns.size >= 17) { "Malformed calendar CSV row: $line" }
 
@@ -28,5 +29,4 @@ object CalendarRepository {
             sources = columns[15],
             notes = columns.drop(16).joinToString(",")
         )
-    }
 }
