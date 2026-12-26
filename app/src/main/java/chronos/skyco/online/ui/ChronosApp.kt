@@ -544,13 +544,18 @@ private fun EventsScreen(publicHolidays: List<PublicHoliday>, calendarDataAvaila
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            Text(
+                                "Source: ${holiday.sourceId}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
             }
         }
         Text(
-            "Source: Ministry of Home Affairs 2083 BS notice · bundled for offline access",
+            "Source IDs identify the original federal notice and later government, provincial or published calendar updates.",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
