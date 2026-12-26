@@ -30,9 +30,9 @@ gyalpo-loshar|Gyalpo Loshar|2083-11-25|2083-11-25|2027-03-09|2027-03-09|FIXED|NA
 fagu-purnima|Fagu Purnima|2083-12-07|2083-12-07|2027-03-21|2027-03-21|FIXED|REGIONAL|For 56 Districts of Himalayan and Hilly region|moha-2083
 terai-holi|Terai Holi|2083-12-08|2083-12-08|2027-03-22|2027-03-22|FIXED|REGIONAL|For 21 Districts of Terai Region|moha-2083
 ghode-jatra|Ghode Jatra|2083-12-23|2083-12-23|2027-04-06|2027-04-06|FIXED|LIMITED|In Kathmandu Valley only|moha-2083
-eid-al-fitr|Eid al-Fitr||||TO_BE_ANNOUNCED|NATIONAL|National public holiday; date to be announced|moha-2083
-eid-al-adha|Eid al-Adha||||TO_BE_ANNOUNCED|NATIONAL|National public holiday; date to be announced|moha-2083
-saruwa-pawani|Saruwa Pawani||||TO_BE_ANNOUNCED|LIMITED|For Jhapa, Morang, Sunsari, Siraha and Saptari districts only; date to be announced|moha-2083
-bhoto-jatra|Bhoto Jatra||||TO_BE_ANNOUNCED|LIMITED|In Kathmandu Valley only; date to be announced|moha-2083
-muhammad-jayanti|Muhammad Jayanti||||TO_BE_ANNOUNCED|LIMITED|For Muslims only; date to be announced|moha-2083
-guru-nanak-jayanti|Guru Nanak Jayanti||||TO_BE_ANNOUNCED|LIMITED|For Sikhs only; date to be announced|moha-2083
+eid-al-fitr|Eid al-Fitr|||||TO_BE_ANNOUNCED|NATIONAL|National public holiday; date to be announced|moha-2083
+eid-al-adha|Eid al-Adha|||||TO_BE_ANNOUNCED|NATIONAL|National public holiday; date to be announced|moha-2083
+saruwa-pawani|Saruwa Pawani|||||TO_BE_ANNOUNCED|LIMITED|For Jhapa, Morang, Sunsari, Siraha and Saptari districts only; date to be announced|moha-2083
+bhoto-jatra|Bhoto Jatra|||||TO_BE_ANNOUNCED|LIMITED|In Kathmandu Valley only; date to be announced|moha-2083
+muhammad-jayanti|Muhammad Jayanti|||||TO_BE_ANNOUNCED|LIMITED|For Muslims only; date to be announced|moha-2083
+guru-nanak-jayanti|Guru Nanak Jayanti|||||TO_BE_ANNOUNCED|LIMITED|For Sikhs only; date to be announced|moha-2083
