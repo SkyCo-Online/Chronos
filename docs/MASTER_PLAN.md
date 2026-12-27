@@ -2,7 +2,7 @@
 
 **Last reviewed:** 27 December 2026  
 **Repository:** [SkyCo-Online/Chronos](https://github.com/SkyCo-Online/Chronos)  
-**Current branch for active work:** `feature/calendar-date-selection`  
+**Current branch for active work:** `feature/holiday-date-validation`  
 **Application ID:** `chronos.skyco.online`  
 **Project owner:** SkyCo
 
@@ -123,7 +123,7 @@ Exit evidence: architecture and data decisions documented, required build founda
 **Current gate: HOLD.**
 
 Work packages, in dependency order:
-1. Date-selection and date-details code is implemented on the feature branch and passes CI build/tests; emulator/physical-device interaction verification remains outstanding.
+1. Date-selection and date-details code is implemented on the preceding feature branch and passes CI build/tests; emulator/physical-device interaction verification remains outstanding.\n2. Public-holiday parsing now rejects non-canonical/impossible BS date fields and reversed BS date ranges; three focused regression tests were added on `feature/holiday-date-validation`. The new commit is awaiting its own CI run.\n3. Existing holiday catalogue endpoints remain cross-checked against the bundled calendar engine by the existing 2083 data tests.
 2. Calendar engine/data coverage is implemented and CI-verified against the actual bundled CSV: every supported date round-trips both ways, Gregorian dates are contiguous, range boundaries reject correctly, and five independent published conversion examples pass.
 3. Implement complete calendar navigation and date-detail interactions.
 4. Implement the dashboard's upcoming-event/holiday summaries after the sourced event dataset exists.
@@ -210,7 +210,7 @@ Required work:
 |---|---|---|---|
 | P0 | Complete calendar date selection and details; run CI | Directly completes already-specified calendar interactions without rework | COMPLETE — CI VERIFIED; DEVICE QA PENDING |
 | P0 | Expand data/engine boundary and round-trip tests | Calendar accuracy is the highest-risk core dependency | COMPLETE — VERIFIED IN CI |
-| P0 | Keep future years blocked pending official source validation | Prevents a false 1975–2100 accuracy claim | ON HOLD |
+| P0 | Keep future years blocked pending official source validation | Prevents a false 1975–2100 accuracy claim | ON HOLD |\n| P0 | Harden public-holiday BS date parsing and range ordering | Prevents malformed or reversed BS ranges entering the offline event catalogue | IN PROGRESS — CODE AND REGRESSION TESTS COMMITTED; CI PENDING |
 | P1 | Source and implement official/expected festival and holiday records | Required for Events and Home summaries | IN PROGRESS — 2083 federal notice plus later announcements and province gazettes bundled; 39 records (37 dated, 2 pending); wider festival and annual coverage remains pending |
 | P1 | Add age and date-difference calculators | Required date utilities using the existing engine | NOT STARTED |
 | P1 | Add Nepali/English localisation and numerals | Required core experience | NOT STARTED |
@@ -267,3 +267,4 @@ CHRONOS is not release-ready until all mandatory criteria below have evidence:
 
 - **27 Dec 2026:** Initial evidence-based P1–P9 baseline consolidated from the supplied requirements and inspected GitHub repository. Confirmed the existing 1975–2083 table has identical month-length rows to the independent `nepali-datetime` table for the overlapping years. Recorded the 2084+ provenance hold. Added selected-date interaction and exhaustive dataset round-trip/reference tests on `feature/calendar-date-selection`. CI run 51990746868 passed CSV validation, JVM unit tests, debug APK assembly and artifact upload for commit `1c805e086280f7dcefde04eca6b572e0983d8790`; UI interaction still requires device QA.
 - **27 Dec 2026:** Added the offline Events screen, 2083 federal public-holiday snapshot, parser validation and full BS/AD tests. Android CI run 51993617190 passed on commit `f411f1b41a495cbc9fff64ae926d952dc7306c27`. Later government announcements, published date information and provincial gazettes were reconciled in the source-labelled 39-record catalogue (37 dated, two pending). The complete revised code/data snapshot passed Android CI run **#40 / 51994282885** on commit `4fb51b5ebdabb2f4c21497f01130a6f73dbb15c9`: CSV validation, JVM unit tests, debug APK assembly and artifact upload. The master-plan-only evidence update is a later PR head and is rechecked by its own workflow run.
+\n- **27 Dec 2026:** Hardened the public-holiday parser against non-canonical BS date strings, impossible month/day components and reversed BS ranges; added three focused regression tests. Changes are on `feature/holiday-date-validation` and await a fresh Android CI result. No calendar mappings or holiday dates were changed. Device QA remains outstanding.\n
