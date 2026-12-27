@@ -100,7 +100,7 @@ object PublicHolidayRepository {
 
     private fun String.toBsDateOrNull(): BsDate? {
         if (isBlank()) return null
-        require(matches(Regex("""\\d{4}-\\d{2}-\\d{2}"""))) {
+        require(matches(Regex("""\d{4}-\d{2}-\d{2}"""))) {
             "BS date must use the canonical YYYY-MM-DD format."
         }
         val parts = split('-').map(String::toInt)
