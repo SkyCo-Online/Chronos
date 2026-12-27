@@ -115,4 +115,47 @@ class PublicHolidayRepositoryTest {
             PublicHolidayRepository.parse(lines)
         }
     }
+
+    @Test
+    fun rejectsNonCanonicalBsDateStrings() {
+        val lines = File("src/main/assets/calendar/public_holidays_2083.txt").readLines().toMutableList()
+        val row = lines.indexOfFirst { it.startsWith("new-year|") }
+        assertTrue(row > 0)
+        val columns = lines[row].split('|').toMutableList()
+        columns[2] = "2083-1-1"
+        lines[row] = columns.joinToString("|")
+
+        assertThrows(IllegalArgumentException::class.java) {
+            PublicHolidayRepository.parse(lines)
+        }
+    }
+
+    @Test
+    fun rejectsImpossibleBsMonthNumbers() {
+        val lines = File("src/main/assets/calendar/public_holidays_2083.txt").readLines().toMutableList()
+        val row = lines.indexOfFirst { it.startsWith("new-year|") }
+        assertTrue(row > 0)
+        val columns = lines[row].split('|').toMutableList()
+        columns[2] = "2083-13-01"
+        lines[row] = columns.joinToString("|")
+
+        assertThrows(IllegalArgumentException::class.java) {
+            PublicHolidayRepository.parse(lines)
+        }
+    }
+
+    @Test
+    fun rejectsHolidayRangesWhoseBsEndPrecedesTheirStart() {
+        val lines = File("src/main/assets/calendar/public_holidays_2083.txt").readLines().toMutableList()
+        val row = lines.indexOfFirst { it.startsWith("dashain-holiday|") }
+        assertTrue(row > 0)
+        val columns = lines[row].split('|').toMutableList()
+        columns[2] = "2083-07-07"
+        columns[3] = "2083-07-01"
+        lines[row] = columns.joinToString("|")
+
+        assertThrows(IllegalArgumentException::class.java) {
+            PublicHolidayRepository.parse(lines)
+        }
+    }
 }
