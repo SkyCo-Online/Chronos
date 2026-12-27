@@ -210,7 +210,7 @@ Required work:
 |---|---|---|---|
 | P0 | Complete calendar date selection and details; run CI | Directly completes already-specified calendar interactions without rework | COMPLETE — CI VERIFIED; DEVICE QA PENDING |
 | P0 | Expand data/engine boundary and round-trip tests | Calendar accuracy is the highest-risk core dependency | COMPLETE — VERIFIED IN CI |
-| P0 | Keep future years blocked pending official source validation | Prevents a false 1975–2100 accuracy claim | ON HOLD |\n| P0 | Harden public-holiday BS date parsing and range ordering | Prevents malformed or reversed BS ranges entering the offline event catalogue | IN PROGRESS — CODE AND REGRESSION TESTS COMMITTED; CI PENDING |
+| P0 | Keep future years blocked pending official source validation | Prevents a false 1975–2100 accuracy claim | ON HOLD |\n| P0 | Harden public-holiday BS date parsing and range ordering | Prevents malformed or reversed BS ranges entering the offline event catalogue | COMPLETE — CI VERIFIED; independent focused and broader verification still required |
 | P1 | Source and implement official/expected festival and holiday records | Required for Events and Home summaries | IN PROGRESS — 2083 federal notice plus later announcements and province gazettes bundled; 39 records (37 dated, 2 pending); wider festival and annual coverage remains pending |
 | P1 | Add age and date-difference calculators | Required date utilities using the existing engine | NOT STARTED |
 | P1 | Add Nepali/English localisation and numerals | Required core experience | NOT STARTED |
@@ -273,7 +273,10 @@ CHRONOS is not release-ready until all mandatory criteria below have evidence:
 
 - **CI routing correction implemented on `feature/holiday-date-validation`:** the Android CI workflow now runs on pushes to this feature branch and on pull requests targeting `feature/calendar-date-selection`, in addition to the existing `main` triggers. This allows the stacked holiday-validation PR to receive CI on its own head instead of relying on the parent PR's result.
 - Workflow change commit: `adf048c112d98079c35ce70174e17c10c29be49d`.
-- The workflow change itself creates a new PR #2 head; therefore the prior commit `947b7c0` is not the final verification target. A fresh push-triggered Android CI run must succeed on the new head before any merge consideration.
+- The workflow change created a new PR #2 head. GitHub Actions run #43 (push) and run #44 (pull_request) both completed successfully with conclusion `success` for commit `48902365df99002b8202356052f30b8671b9cc34`. Run #44 is the PR verification event. The earlier `947b7c0` result is not used as evidence for this final head.
 - Focused tests and a broader local Android build were not executable in this connected GitHub-only environment. Device/emulator QA remains outstanding.
 - BS support remains bounded to 1975–2083. No calendar mappings, month lengths or holiday dates were modified.
 - Next priority: inspect the new head and CI run, then complete focused tests, broader regression/build verification and device QA. Keep PR #2 draft until all gates are satisfied.
+
+
+- **28 Dec 2026 — CI follow-up:** Rechecked GitHub Actions for exact head `48902365df99002b8202356052f30b8671b9cc34`. Android CI run #43 (push) and run #44 (pull_request) both completed successfully. The workflow executes bundled CSV validation, JVM unit tests and debug APK assembly. This is positive CI evidence for the current head, but it does not replace the required independently recorded focused-test and broader-regression passes; no emulator/physical-device QA was available. PR #2 remains draft and unmerged. Calendar support remains BS 1975–2083.
