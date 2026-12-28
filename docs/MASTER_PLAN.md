@@ -2,7 +2,7 @@
 
 **Last reviewed:** 28 December 2026  
 **Repository:** [SkyCo-Online/Chronos](https://github.com/SkyCo-Online/Chronos)  
-**Current branch for active work:** `feature/nepali-localization`  
+**Current branch for active work:** `feature/personal-events`  
 **Application ID:** `chronos.skyco.online`  
 **Project owner:** SkyCo
 
