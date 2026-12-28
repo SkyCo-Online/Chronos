@@ -2,6 +2,7 @@ package chronos.skyco.online.data
 
 import chronos.skyco.online.core.calendar.CalendarEngine
 import java.io.File
+import java.time.DateTimeException
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -30,6 +31,21 @@ class PersonalEventDateParserTest {
     fun rejectsNonCanonicalDateInput() {
         assertThrows(IllegalArgumentException::class.java) {
             parsePersonalEventDate("2027-3-01", PersonalEventCalendar.AD, engine = null)
+        }
+    }
+
+    @Test
+    fun rejectsImpossibleGregorianDate() {
+        assertThrows(DateTimeException::class.java) {
+            parsePersonalEventDate("2027-02-29", PersonalEventCalendar.AD, engine = null)
+        }
+    }
+
+    @Test
+    fun rejectsBikramDateOutsideBundledSupportedRange() {
+        val engine = loadBundledEngine()
+        assertThrows(IllegalArgumentException::class.java) {
+            parsePersonalEventDate("2084-01-01", PersonalEventCalendar.BS, engine)
         }
     }
 
