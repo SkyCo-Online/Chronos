@@ -328,3 +328,13 @@ CHRONOS is not release-ready until all mandatory criteria below have evidence:
 - Personal-event code commit `4133e7d6aabce705e69d2e68d7bdc822cbf9a105` passed Android CI push run #72 and pull-request run #73. Both validated the bundled CSV, ran JVM unit tests, assembled the debug APK and uploaded the artifact.
 - CI first exposed the AGP 9.5/KSP generated-source registration conflict; the branch records the documented compatibility setting in `gradle.properties`. The next compile pass found a duplicate Compose annotation, which was removed before the successful runs.
 - The KSP compatibility setting is a toolchain workaround to revisit when KSP uses the built-in Kotlin Android source-set API. Persistence-after-restart and other device QA remain unverified.
+
+## 2026-12-28 18:44 Brisbane — scheduled execution 6
+
+- Repository state rechecked: main remains `c2f84275a6ed4758588310043b587474985c96f3`; active personal-events branch was `ad0b11d3bde2b70f5cb6ef3439e75274e023bb40` before this run.
+- Draft PR #5 (`feature/personal-events` → `feature/holiday-date-validation`) is open, stacked, and has no submitted reviews. Its exact prior head passed Android CI run #74; this validates that head only.
+- Added two focused parser regression tests: impossible Gregorian leap-day rejection and rejection of BS 2084 outside the bundled supported range. The calendar dataset remains unchanged at BS 1975–2083.
+- Test change commit: `8d6815a0659de95ba6c9ad2cbe4c81927d2b0cf3`. This new head resets exact-head CI verification; no test/build/CI result is claimed for it yet.
+- Device QA for Room persistence across process restart and personal-date create/delete remains pending.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. No PR merge or release was attempted.
+- Next: run focused parser tests and the full Android CI on the new exact head; then inspect Room migration/schema and Events-screen localisation integration before expanding personal-date behaviour.
