@@ -2,7 +2,7 @@
 
 **Last reviewed:** 28 December 2026  
 **Repository:** [SkyCo-Online/Chronos](https://github.com/SkyCo-Online/Chronos)  
-**Current branch for active work:** `feature/date-calculators`  
+**Current branch for active work:** `feature/nepali-localization`  
 **Application ID:** `chronos.skyco.online`  
 **Project owner:** SkyCo
 
@@ -32,7 +32,7 @@ CHRONOS is an independent Android Bikram Sambat and Gregorian calendar/date-util
 | Personal events/bookmarks | No local user-data implementation found | NOT STARTED |
 | Database/preferences | No Room or DataStore implementation found in inspected source tree | NOT STARTED |
 | Home-screen widgets | No Glance widget implementation found in inspected source tree | NOT STARTED |
-| Localisation | Main UI strings inspected are English; complete Nepali UI not implemented | NOT STARTED |
+| Localisation | Persistent English/Nepali language setting, localized current screens/calendar labels/numerals on draft PR #4; Events screen remains on PR #1 | IN PROGRESS — EXACT-HEAD CI VERIFIED; DEVICE QA PENDING |
 | Themes | Initial Compose theme exists; full Light/Dark/AMOLED selection not implemented | PARTIAL |
 | Backup/restore | No local export/restore implementation found | NOT STARTED |
 | Privacy | Initial manifest requests no internet, location, contacts or account permissions | GOOD BASELINE; review again as features are added |
@@ -127,7 +127,7 @@ Work packages, in dependency order:
 2. Date selection, date details and the 2083 source-labelled Events catalogue are implemented on draft PR #1; exact-head CI run #41 passed. Device QA remains outstanding.
 3. Public-holiday parser hardening is implemented on draft PR #2, stacked on PR #1; exact-head pull-request CI run #55 passed. Device QA remains outstanding.
 4. Age and date-difference calculators are implemented on draft PR #3; exact-head CI run #57 passed. Device QA remains outstanding.
-5. Implement complete English/Nepali localisation and Nepali numeral/month/weekday rendering.
+5. Current UI localization, persisted English/Nepali selection, Nepali calendar labels and numerals are implemented on draft PR #4; exact-head CI run #65 passed. The source-labelled Events screen is still on PR #1 and must be localized after integration.
 6. Complete remaining source-backed festivals, annual notices, upcoming-event summaries and personal important dates. The bundled 2083 catalogue has 39 source-labelled records: 37 dated and two pending; see `docs/CALENDAR_EVENTS.md`.
 7. Add persistence, bookmarks and local backup/restore.
 8. Implement the four widgets and configuration.
@@ -213,7 +213,7 @@ Required work:
 | P0 | Harden public-holiday BS date parsing and range ordering | Prevents malformed or reversed BS ranges entering the offline event catalogue | COMPLETE — CI VERIFIED; independent focused and broader verification still required |
 | P1 | Source and implement official/expected festival and holiday records | Required for Events and Home summaries | IN PROGRESS — 2083 federal notice plus later announcements and province gazettes bundled; 39 records (37 dated, 2 pending); wider festival and annual coverage remains pending |
 | P1 | Add age and date-difference calculators | Required date utilities using the existing engine | IMPLEMENTED ON OPEN DRAFT PR #3 — EXACT-HEAD CI VERIFIED; DEVICE QA PENDING |
-| P1 | Add Nepali/English localisation and numerals | Required core experience | NOT STARTED |
+| P1 | Add Nepali/English localisation and numerals | Required core experience | IN PROGRESS — DRAFT PR #4 EXACT-HEAD CI VERIFIED; EVENT SCREEN AND DEVICE QA PENDING |
 | P1 | Add local persistence, personal dates, bookmarks and backup/restore | Required offline user-owned data | NOT STARTED |
 | P1 | Add the four Android widgets and refresh/restart tests | Major product requirement | NOT STARTED |
 | P2 | Device QA, accessibility/performance review and signed release | Required to move from buildable source to a verified APK | NOT STARTED |
@@ -307,3 +307,11 @@ CHRONOS is not release-ready until all mandatory criteria below have evidence:
 - The local workspace has no Java/Gradle/Android SDK, so verification is from GitHub Actions; no physical-device result is claimed.
 - Supported BS data remains 1975–2083. No calendar mappings or holiday dates were extrapolated.
 - Next P1 implementation item: English/Nepali localisation and Nepali numeral/month/weekday rendering, after review and integration of the current draft PRs.
+
+## Execution update — 28 December 2026 (localization)
+
+- Draft PR #4 adds a persisted English/Nepali language preference using Preferences DataStore 1.3.0, translations for the current app screens, Nepali month/weekday names and numerals, Nepali-numeral parsing for AD/BS inputs, and tests for language mapping and numeral conversion.
+- Current PR #4 head is `1d2c6a4e83c98385c795628654716cbf7aa49818`. Android CI push run #64 and pull-request run #65 both passed for this exact head: CSV validation, JVM unit tests, debug APK assembly and artifact upload.
+- The README limits its claim to the current screens. The Events screen is still on separate draft PR #1 and is not yet localized.
+- PR #4 is stacked on draft PR #3; all four current project PRs remain open and unmerged. Device/emulator language-switch and persistence QA remains outstanding.
+- Next localization action after PR #1 integration: localize the source-labelled Events screen and verify language switching/persistence on device. Remaining release work includes personal dates/storage, widgets, full functional/device QA and a signed release APK.
