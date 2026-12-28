@@ -1,6 +1,8 @@
 package chronos.skyco.online.data
 
 import java.time.LocalDate
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -98,10 +100,13 @@ class PersonalEventRepositoryTest {
         val updated = listOf(
             PersonalEventEntity(id = 7L, title = "Family appointment", dateEpochDay = LocalDate.of(2027, 3, 1).toEpochDay())
         )
+        val existingSubscriber = async(start = CoroutineStart.UNDISPATCHED) {
+            repository.observeAll().first { it == updated }
+        }
 
         dao.publish(updated)
 
         assertEquals(emptyList<PersonalEventEntity>(), initial)
-        assertEquals(updated, repository.observeAll().first())
+        assertEquals(updated, existingSubscriber.await())
     }
 }
