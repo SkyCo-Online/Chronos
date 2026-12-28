@@ -384,3 +384,48 @@ CHRONOS is not release-ready until all mandatory criteria below have evidence:
 - Supported BS range remains 1975–2083. No mappings, month lengths, holiday dates or provenance were changed.
 - P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. PRs #1–#5 remain draft and unmerged. No release was published.
 - Next priority: run CI on the strengthened flow test, then add a genuine Room in-memory/instrumentation test using supported Android test dependencies and verify insertion, ordering, observation and deletion against SQLite. Follow with process-restart and emulator QA.
+
+## 9. Execution update — 29 December 2026
+
+**Active implementation:** PR #5, `feature/personal-events`, stacked on PR #2. PR #5 remains open and draft; its current head after this increment is `3b15eea4d474598342aea4e4b1bc7e5a5a91f745`. No changes were made to `main`.
+
+### Room integration-test increment
+
+Implemented:
+- Added Room testing, AndroidX Test runner and AndroidX JUnit dependencies to `gradle/libs.versions.toml`.
+- Configured `AndroidJUnitRunner` and Android instrumentation test dependencies in `app/build.gradle.kts`.
+- Added `PersonalEventRoomIntegrationTest.kt` using a real file-backed SQLite database in the instrumentation environment.
+- The integration test inserts events with earlier/later dates and equal-date titles, checks the DAO's chronological/title ordering, closes and reopens the database to verify persistence, then deletes an event and verifies the observed list.
+
+CI:
+- Updated `.github/workflows/android-ci.yml` to run `:app:connectedDebugAndroidTest` on an API 35 x86_64 emulator using `reactivecircus/android-emulator-runner@v2`.
+- The new exact-head push and pull-request workflow lookups returned no runs at the time of this update. Treat instrumentation and full CI as **PENDING**, not passed.
+- Previous exact-head PR #5 runs #95 (push) and #96 (pull_request) passed on `64a58808c9d3498563419121b737d22d84bdf72b`; they predate this test-infrastructure change and do not verify it.
+
+Changed files:
+- `gradle/libs.versions.toml`
+- `app/build.gradle.kts`
+- `.github/workflows/android-ci.yml`
+- `app/src/androidTest/java/chronos/skyco/online/data/PersonalEventRoomIntegrationTest.kt`
+
+Commits on `feature/personal-events`:
+- `90b8711a8ba65b9aab43446ef97a537d984bdfd1` — Android test dependencies.
+- `b50594d2600225fee4dd5770d6c7fc1d0a17b20a` — instrumentation runner/dependencies.
+- `4338335fcef9833a7413c5ac6e1f4980d34042f4` — emulator CI step.
+- `3b15eea4d474598342aea4e4b1bc7e5a5a91f745` — Room SQLite integration test.
+
+### Current gates and next actions
+
+- P1 Discovery: CONDITIONAL PASS.
+- P2 Requirements: CONDITIONAL PASS.
+- P3 Architecture: HOLD.
+- P4 Implementation: HOLD pending CI and integration evidence.
+- P5 Integration: HOLD.
+- P6 Quality assurance: HOLD.
+- P7 Polish: HOLD.
+- P8 Release: HOLD.
+- P9 Final verification: HOLD.
+
+Next: confirm CI is triggered for the new head; fix any emulator/Gradle/test failures; inspect the instrumentation report; then add separate tests for repository-level restart/recovery and validate on a physical device or emulator. Do not merge PR #5 until focused tests, fresh broader verification, exact-final-commit CI, complete diff review, required approvals and all branch protection requirements pass.
+
+Calendar policy unchanged: supported BS range remains 1975–2083; no mappings, month lengths or holiday dates were added.
