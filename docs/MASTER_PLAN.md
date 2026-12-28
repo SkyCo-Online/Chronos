@@ -29,8 +29,8 @@ CHRONOS is an independent Android Bikram Sambat and Gregorian calendar/date-util
 | Calendar engine | Rejects unsupported dates; validates year sequence, anchor continuity, month counts, day lengths and evidence values | IMPLEMENTED; broader validation required |
 | Events and public holidays | Offline Events screen and 2083 source-labelled public-holiday snapshot (39 rows) | PARTIAL — federal notice, later date announcements and two provincial additions; wider festival and multi-year coverage pending |
 | Age/date-difference calculators | AD/BS age and date-difference tools implemented on open draft PR #3 | IMPLEMENTED ON PR #3; CI VERIFIED; DEVICE QA PENDING |
-| Personal events/bookmarks | No local user-data implementation found | NOT STARTED |
-| Database/preferences | No Room or DataStore implementation found in inspected source tree | NOT STARTED |
+| Personal events/bookmarks | Room-backed create/view/delete for one-time personal dates on draft PR #5; bookmarks, recurrence and backup/restore remain pending | IN PROGRESS — CI PENDING; DEVICE QA PENDING |
+| Database/preferences | Room local personal-event database on draft PR #5; settings DataStore remains on draft PR #4 | IN PROGRESS — CI PENDING; DEVICE QA PENDING |
 | Home-screen widgets | No Glance widget implementation found in inspected source tree | NOT STARTED |
 | Localisation | Persistent English/Nepali language setting, localized current screens/calendar labels/numerals on draft PR #4; Events screen remains on PR #1 | IN PROGRESS — EXACT-HEAD CI VERIFIED; DEVICE QA PENDING |
 | Themes | Initial Compose theme exists; full Light/Dark/AMOLED selection not implemented | PARTIAL |
@@ -214,7 +214,7 @@ Required work:
 | P1 | Source and implement official/expected festival and holiday records | Required for Events and Home summaries | IN PROGRESS — 2083 federal notice plus later announcements and province gazettes bundled; 39 records (37 dated, 2 pending); wider festival and annual coverage remains pending |
 | P1 | Add age and date-difference calculators | Required date utilities using the existing engine | IMPLEMENTED ON OPEN DRAFT PR #3 — EXACT-HEAD CI VERIFIED; DEVICE QA PENDING |
 | P1 | Add Nepali/English localisation and numerals | Required core experience | IN PROGRESS — DRAFT PR #4 EXACT-HEAD CI VERIFIED; EVENT SCREEN AND DEVICE QA PENDING |
-| P1 | Add local persistence, personal dates, bookmarks and backup/restore | Required offline user-owned data | NOT STARTED |
+| P1 | Add local persistence, personal dates, bookmarks and backup/restore | Required for offline user-owned data | IN PROGRESS — PR #5 adds one-time personal dates; bookmarks and backup/restore remain pending |
 | P1 | Add the four Android widgets and refresh/restart tests | Major product requirement | NOT STARTED |
 | P2 | Device QA, accessibility/performance review and signed release | Required to move from buildable source to a verified APK | NOT STARTED |
 
@@ -315,3 +315,9 @@ CHRONOS is not release-ready until all mandatory criteria below have evidence:
 - The README limits its claim to the current screens. The Events screen is still on separate draft PR #1 and is not yet localized.
 - PR #4 is stacked on draft PR #3; all four current project PRs remain open and unmerged. Device/emulator language-switch and persistence QA remains outstanding.
 - Next localization action after PR #1 integration: localize the source-labelled Events screen and verify language switching/persistence on device. Remaining release work includes personal dates/storage, widgets, full functional/device QA and a signed release APK.
+
+## Execution update — personal dates
+
+- A new `feature/personal-events` branch is stacked on PR #2. It adds offline Room storage for one-time personal dates, supports validated BS and Gregorian entry, lists saved dates with both calendar representations where the bundled engine supports them, and includes confirmed deletion.
+- The data model stores dates as timezone-independent Gregorian epoch days. BS entry is converted through the bundled calendar engine; Gregorian dates outside the supported BS table remain saveable and are shown with their Gregorian date only.
+- CI is associated with PR #5; device QA remains outstanding. Recurrence, reminders, bookmarks, backup/restore and broader event browsing remain unfinished.

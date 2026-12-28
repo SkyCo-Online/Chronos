@@ -2,9 +2,9 @@ name: Android CI
 
 on:
   push:
-    branches: [main, feature/holiday-date-validation]
+    branches: [main, feature/holiday-date-validation, feature/personal-events]
   pull_request:
-    branches: [main, feature/calendar-date-selection]
+    branches: [main, feature/calendar-date-selection, feature/holiday-date-validation]
   workflow_dispatch:
 
 permissions:

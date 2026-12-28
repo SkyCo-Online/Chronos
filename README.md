@@ -32,7 +32,7 @@ See [Calendar data notes](docs/CALENDAR_DATA.md) and [third-party notices](THIRD
 - English and Nepali localisation
 - Festivals and public holidays with source/status labels
 - Age and date-difference calculators
-- Personal events, bookmarks, and local backup/restore
+- One-time personal dates saved locally (draft PR #5); bookmarks and local backup/restore remain planned
 - Customisable Android home-screen widgets
 - Light, dark, and AMOLED themes
 
