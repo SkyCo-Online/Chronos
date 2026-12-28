@@ -39,10 +39,10 @@ object PublicHolidayRepository {
 
     fun load(assets: AssetManager): List<PublicHoliday> =
         assets.open(ASSET_PATH).bufferedReader().use { reader ->
-            parse(reader.readLines())
+            parse(reader.readLines(), CalendarRepository.load(assets))
         }
 
-    internal fun parse(lines: List<String>): List<PublicHoliday> {
+    internal fun parse(lines: List<String>, calendarEngine: chronos.skyco.online.core.calendar.CalendarEngine): List<PublicHoliday> {
         require(lines.firstOrNull() == EXPECTED_HEADER) {
             "Public-holiday data has an unexpected or missing header."
         }
@@ -67,6 +67,15 @@ object PublicHolidayRepository {
                     }
                     require(compareValuesBy(bsEnd, bsStart, BsDate::year, BsDate::month, BsDate::day) >= 0) {
                         "Public-holiday row ${index + 2} ends before its BS start date."
+                    }
+                    try {
+                        calendarEngine.toAd(bsStart.year, bsStart.month, bsStart.day)
+                        calendarEngine.toAd(bsEnd.year, bsEnd.month, bsEnd.day)
+                    } catch (error: IllegalArgumentException) {
+                        throw IllegalArgumentException(
+                            "Public-holiday row ${index + 2} contains a BS date outside the supported calendar or month length.",
+                            error
+                        )
                     }
                     require(!adEnd.isBefore(adStart)) {
                         "Public-holiday row ${index + 2} ends before its Gregorian start date."
