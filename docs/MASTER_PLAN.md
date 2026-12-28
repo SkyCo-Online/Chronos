@@ -29,8 +29,8 @@ CHRONOS is an independent Android Bikram Sambat and Gregorian calendar/date-util
 | Calendar engine | Rejects unsupported dates; validates year sequence, anchor continuity, month counts, day lengths and evidence values | IMPLEMENTED; broader validation required |
 | Events and public holidays | Offline Events screen and 2083 source-labelled public-holiday snapshot (39 rows) | PARTIAL — federal notice, later date announcements and two provincial additions; wider festival and multi-year coverage pending |
 | Age/date-difference calculators | AD/BS age and date-difference tools implemented on open draft PR #3 | IMPLEMENTED ON PR #3; CI VERIFIED; DEVICE QA PENDING |
-| Personal events/bookmarks | Room-backed create/view/delete for one-time personal dates on draft PR #5; bookmarks, recurrence and backup/restore remain pending | IN PROGRESS — CI PENDING; DEVICE QA PENDING |
-| Database/preferences | Room local personal-event database on draft PR #5; settings DataStore remains on draft PR #4 | IN PROGRESS — CI PENDING; DEVICE QA PENDING |
+| Personal events/bookmarks | Room-backed create/view/delete for one-time personal dates on draft PR #5; bookmarks, recurrence and backup/restore remain pending | IN PROGRESS — EXACT-HEAD CI RUNS #72/#73 PASSED; DEVICE QA PENDING |
+| Database/preferences | Room local personal-event database on draft PR #5; settings DataStore remains on draft PR #4 | ROOM BUILD AND UNIT CI VERIFIED ON PR #5; DEVICE QA PENDING |
 | Home-screen widgets | No Glance widget implementation found in inspected source tree | NOT STARTED |
 | Localisation | Persistent English/Nepali language setting, localized current screens/calendar labels/numerals on draft PR #4; Events screen remains on PR #1 | IN PROGRESS — EXACT-HEAD CI VERIFIED; DEVICE QA PENDING |
 | Themes | Initial Compose theme exists; full Light/Dark/AMOLED selection not implemented | PARTIAL |
@@ -321,3 +321,10 @@ CHRONOS is not release-ready until all mandatory criteria below have evidence:
 - A new `feature/personal-events` branch is stacked on PR #2. It adds offline Room storage for one-time personal dates, supports validated BS and Gregorian entry, lists saved dates with both calendar representations where the bundled engine supports them, and includes confirmed deletion.
 - The data model stores dates as timezone-independent Gregorian epoch days. BS entry is converted through the bundled calendar engine; Gregorian dates outside the supported BS table remain saveable and are shown with their Gregorian date only.
 - CI is associated with PR #5; device QA remains outstanding. Recurrence, reminders, bookmarks, backup/restore and broader event browsing remain unfinished.
+
+
+## Verification follow-up — personal dates
+
+- Personal-event code commit `4133e7d6aabce705e69d2e68d7bdc822cbf9a105` passed Android CI push run #72 and pull-request run #73. Both validated the bundled CSV, ran JVM unit tests, assembled the debug APK and uploaded the artifact.
+- CI first exposed the AGP 9.5/KSP generated-source registration conflict; the branch records the documented compatibility setting in `gradle.properties`. The next compile pass found a duplicate Compose annotation, which was removed before the successful runs.
+- The KSP compatibility setting is a toolchain workaround to revisit when KSP uses the built-in Kotlin Android source-set API. Persistence-after-restart and other device QA remain unverified.
