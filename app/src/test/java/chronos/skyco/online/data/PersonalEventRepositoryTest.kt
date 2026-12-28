@@ -2,7 +2,9 @@ package chronos.skyco.online.data
 
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -12,8 +14,13 @@ class PersonalEventRepositoryTest {
     private class RecordingDao : PersonalEventDao {
         val inserted = mutableListOf<PersonalEventEntity>()
         val deleted = mutableListOf<Long>()
+        val events = MutableStateFlow<List<PersonalEventEntity>>(emptyList())
 
-        override fun observeAll(): Flow<List<PersonalEventEntity>> = emptyFlow()
+        override fun observeAll(): Flow<List<PersonalEventEntity>> = events
+
+        suspend fun publish(events: List<PersonalEventEntity>) {
+            this.events.emit(events)
+        }
 
         override suspend fun insert(event: PersonalEventEntity) {
             inserted += event
@@ -81,5 +88,20 @@ class PersonalEventRepositoryTest {
         repository.delete(42L)
 
         assertEquals(listOf(42L), dao.deleted)
+    }
+
+    @Test
+    fun exposesLivePersonalEventUpdatesFromDao() = runBlocking {
+        val dao = RecordingDao()
+        val repository = PersonalEventRepository(dao)
+        val initial = repository.observeAll().first()
+        val updated = listOf(
+            PersonalEventEntity(id = 7L, title = "Family appointment", dateEpochDay = LocalDate.of(2027, 3, 1).toEpochDay())
+        )
+
+        dao.publish(updated)
+
+        assertEquals(emptyList<PersonalEventEntity>(), initial)
+        assertEquals(updated, repository.observeAll().first())
     }
 }
