@@ -300,7 +300,7 @@ private fun CalendarScreen(engine: CalendarEngine?) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
             IconButton(onClick = { moveMonth(-1) }) {
-                Icon(Icons.Default.ChevronLeft, contentDescription = "Previous month")
+                Icon(Icons.Default.ChevronLeft, contentDescription = LocalAppLanguage.current.localize("Previous month"))
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(monthNames[displayMonth - 1], style = MaterialTheme.typography.titleLarge,
@@ -309,7 +309,7 @@ private fun CalendarScreen(engine: CalendarEngine?) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             IconButton(onClick = { moveMonth(1) }) {
-                Icon(Icons.Default.ChevronRight, contentDescription = "Next month")
+                Icon(Icons.Default.ChevronRight, contentDescription = LocalAppLanguage.current.localize("Next month"))
             }
         }
 
