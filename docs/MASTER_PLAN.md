@@ -1,8 +1,8 @@
 # CHRONOS — authoritative P1–P9 master plan
 
-**Last reviewed:** 27 December 2026  
+**Last reviewed:** 28 December 2026  
 **Repository:** [SkyCo-Online/Chronos](https://github.com/SkyCo-Online/Chronos)  
-**Current branch for active work:** `feature/calendar-date-selection`  
+**Current branch for active work:** `feature/nepali-localization`  
 **Application ID:** `chronos.skyco.online`  
 **Project owner:** SkyCo
 
@@ -28,15 +28,15 @@ CHRONOS is an independent Android Bikram Sambat and Gregorian calendar/date-util
 | Calendar data | 109 rows, BS 1975–2083; annual evidence and source fields | PARTIAL against planned 1975–2100 scope |
 | Calendar engine | Rejects unsupported dates; validates year sequence, anchor continuity, month counts, day lengths and evidence values | IMPLEMENTED; broader validation required |
 | Events and public holidays | Offline Events screen and 2083 source-labelled public-holiday snapshot (39 rows) | PARTIAL — federal notice, later date announcements and two provincial additions; wider festival and multi-year coverage pending |
-| Age/date-difference calculators | No implementation found in inspected source tree | NOT STARTED |
+| Age/date-difference calculators | AD/BS age and date-difference tools implemented on open draft PR #3 | IMPLEMENTED ON PR #3; CI VERIFIED; DEVICE QA PENDING |
 | Personal events/bookmarks | No local user-data implementation found | NOT STARTED |
 | Database/preferences | No Room or DataStore implementation found in inspected source tree | NOT STARTED |
 | Home-screen widgets | No Glance widget implementation found in inspected source tree | NOT STARTED |
-| Localisation | Main UI strings inspected are English; complete Nepali UI not implemented | NOT STARTED |
+| Localisation | Persistent English/Nepali language setting, localized current screens/calendar labels/numerals on draft PR #4; Events screen remains on PR #1 | IN PROGRESS — EXACT-HEAD CI VERIFIED; DEVICE QA PENDING |
 | Themes | Initial Compose theme exists; full Light/Dark/AMOLED selection not implemented | PARTIAL |
 | Backup/restore | No local export/restore implementation found | NOT STARTED |
 | Privacy | Initial manifest requests no internet, location, contacts or account permissions | GOOD BASELINE; review again as features are added |
-| Automated checks | Python CSV validator and JVM tests; latest inspected main-branch CI run succeeded | PARTIAL |
+| Automated checks | Python CSV validator, JVM tests, debug APK assembly and artifact upload pass on the exact heads of draft PRs #1–#3 | CI VERIFIED ON OPEN PRS; MAIN INTEGRATION PENDING |
 | Device validation/release | Debug APK CI artifact exists; no evidence of emulator/physical-device install, signed release APK or release acceptance | NOT STARTED |
 
 ### Existing source and verification evidence
@@ -123,15 +123,14 @@ Exit evidence: architecture and data decisions documented, required build founda
 **Current gate: HOLD.**
 
 Work packages, in dependency order:
-1. Date-selection and date-details code is implemented on the feature branch and passes CI build/tests; emulator/physical-device interaction verification remains outstanding.
-2. Calendar engine/data coverage is implemented and CI-verified against the actual bundled CSV: every supported date round-trips both ways, Gregorian dates are contiguous, range boundaries reject correctly, and five independent published conversion examples pass.
-3. Implement complete calendar navigation and date-detail interactions.
-4. Implement the dashboard's upcoming-event/holiday summaries after the sourced event dataset exists.
-5. Implement the age calculator and date-difference calculator using the calendar engine's verified mapping.
-6. Implement English/Nepali localisation and Nepali numeral/month/weekday rendering.
-7. Implement remaining festivals, future annual notices, upcoming-event summaries and personal important dates. The 2083 MOHA snapshot is bundled with later Eid al-Adha and Muhammad Jayanti announcements, Bhoto Jatra's observed date, Guru Nanak Jayanti's published calendar date, and separate Koshi/Madhesh Siruwa additions. The asset has 39 source-labelled records: 37 dated and two still pending (federal Eid al-Fitr and federal Siruwa Pawani); see `docs/CALENDAR_EVENTS.md`.
-8. Add persistence, bookmarks and local backup/restore.
-9. Implement the four widgets and configuration.
+1. Calendar-engine and dataset boundary/round-trip coverage is implemented and CI-verified; keep the supported table bounded to BS 1975–2083.
+2. Date selection, date details and the 2083 source-labelled Events catalogue are implemented on draft PR #1; exact-head CI run #41 passed. Device QA remains outstanding.
+3. Public-holiday parser hardening is implemented on draft PR #2, stacked on PR #1; exact-head pull-request CI run #55 passed. Device QA remains outstanding.
+4. Age and date-difference calculators are implemented on draft PR #3; exact-head CI run #57 passed. Device QA remains outstanding.
+5. Current UI localization, persisted English/Nepali selection, Nepali calendar labels and numerals are implemented on draft PR #4; exact-head CI run #65 passed. The source-labelled Events screen is still on PR #1 and must be localized after integration.
+6. Complete remaining source-backed festivals, annual notices, upcoming-event summaries and personal important dates. The bundled 2083 catalogue has 39 source-labelled records: 37 dated and two pending; see `docs/CALENDAR_EVENTS.md`.
+7. Add persistence, bookmarks and local backup/restore.
+8. Implement the four widgets and configuration.
 
 Build in small feature branches/PRs; do not merge an unverified feature to `main`.
 
@@ -211,9 +210,10 @@ Required work:
 | P0 | Complete calendar date selection and details; run CI | Directly completes already-specified calendar interactions without rework | COMPLETE — CI VERIFIED; DEVICE QA PENDING |
 | P0 | Expand data/engine boundary and round-trip tests | Calendar accuracy is the highest-risk core dependency | COMPLETE — VERIFIED IN CI |
 | P0 | Keep future years blocked pending official source validation | Prevents a false 1975–2100 accuracy claim | ON HOLD |
+| P0 | Harden public-holiday BS date parsing and range ordering | Prevents malformed or reversed BS ranges entering the offline event catalogue | COMPLETE — CI VERIFIED; independent focused and broader verification still required |
 | P1 | Source and implement official/expected festival and holiday records | Required for Events and Home summaries | IN PROGRESS — 2083 federal notice plus later announcements and province gazettes bundled; 39 records (37 dated, 2 pending); wider festival and annual coverage remains pending |
-| P1 | Add age and date-difference calculators | Required date utilities using the existing engine | NOT STARTED |
-| P1 | Add Nepali/English localisation and numerals | Required core experience | NOT STARTED |
+| P1 | Add age and date-difference calculators | Required date utilities using the existing engine | IMPLEMENTED ON OPEN DRAFT PR #3 — EXACT-HEAD CI VERIFIED; DEVICE QA PENDING |
+| P1 | Add Nepali/English localisation and numerals | Required core experience | IN PROGRESS — DRAFT PR #4 EXACT-HEAD CI VERIFIED; EVENT SCREEN AND DEVICE QA PENDING |
 | P1 | Add local persistence, personal dates, bookmarks and backup/restore | Required offline user-owned data | NOT STARTED |
 | P1 | Add the four Android widgets and refresh/restart tests | Major product requirement | NOT STARTED |
 | P2 | Device QA, accessibility/performance review and signed release | Required to move from buildable source to a verified APK | NOT STARTED |
@@ -267,3 +267,51 @@ CHRONOS is not release-ready until all mandatory criteria below have evidence:
 
 - **27 Dec 2026:** Initial evidence-based P1–P9 baseline consolidated from the supplied requirements and inspected GitHub repository. Confirmed the existing 1975–2083 table has identical month-length rows to the independent `nepali-datetime` table for the overlapping years. Recorded the 2084+ provenance hold. Added selected-date interaction and exhaustive dataset round-trip/reference tests on `feature/calendar-date-selection`. CI run 51990746868 passed CSV validation, JVM unit tests, debug APK assembly and artifact upload for commit `1c805e086280f7dcefde04eca6b572e0983d8790`; UI interaction still requires device QA.
 - **27 Dec 2026:** Added the offline Events screen, 2083 federal public-holiday snapshot, parser validation and full BS/AD tests. Android CI run 51993617190 passed on commit `f411f1b41a495cbc9fff64ae926d952dc7306c27`. Later government announcements, published date information and provincial gazettes were reconciled in the source-labelled 39-record catalogue (37 dated, two pending). The complete revised code/data snapshot passed Android CI run **#40 / 51994282885** on commit `4fb51b5ebdabb2f4c21497f01130a6f73dbb15c9`: CSV validation, JVM unit tests, debug APK assembly and artifact upload. The master-plan-only evidence update is a later PR head and is rechecked by its own workflow run.
+
+- **27 Dec 2026:** Hardened the public-holiday parser against non-canonical BS date strings, impossible month/day components and reversed BS ranges; added three focused regression tests. Changes are on `feature/holiday-date-validation` in [draft PR #2](https://github.com/SkyCo-Online/Chronos/pull/2) and await a fresh Android CI result. PR #2 is stacked on draft PR #1 because the parser and test files were introduced by that parent change. No calendar mappings or holiday dates were changed. Device QA remains outstanding.
+- **27 Dec 2026 — verification routing:** Draft PR #2 is open against `feature/calendar-date-selection`, the base branch of draft PR #1. The current Android CI workflow filters pull requests to `main` only, so no workflow run or commit status was created for PR #2's head. The parent PR #1's successful run does not verify PR #2. Do not mark this increment verified or merge it until a CI run covers its exact final head; after PR #1 is integrated, retarget/revalidate this increment against `main`, or deliberately adjust CI branch routing and trigger a fresh run.
+
+
+## Execution update — 28 December 2026
+
+- **CI routing correction implemented on `feature/holiday-date-validation`:** the Android CI workflow now runs on pushes to this feature branch and on pull requests targeting `feature/calendar-date-selection`, in addition to the existing `main` triggers. This allows the stacked holiday-validation PR to receive CI on its own head instead of relying on the parent PR's result.
+- Workflow change commit: `adf048c112d98079c35ce70174e17c10c29be49d`.
+- The workflow change created a new PR #2 head. GitHub Actions run #43 (push) and run #44 (pull_request) both completed successfully with conclusion `success` for commit `48902365df99002b8202356052f30b8671b9cc34`. Run #44 is the PR verification event. The earlier `947b7c0` result is not used as evidence for this final head.
+- Focused tests and a broader local Android build were not executable in this connected GitHub-only environment. Device/emulator QA remains outstanding.
+- BS support remains bounded to 1975–2083. No calendar mappings, month lengths or holiday dates were modified.
+- Next priority: inspect the new head and CI run, then complete focused tests, broader regression/build verification and device QA. Keep PR #2 draft until all gates are satisfied.
+
+
+- **28 Dec 2026 — CI follow-up:** Rechecked GitHub Actions for exact head `48902365df99002b8202356052f30b8671b9cc34`. Android CI run #43 (push) and run #44 (pull_request) both completed successfully. The workflow executes bundled CSV validation, JVM unit tests and debug APK assembly. This is positive CI evidence for the current head, but it does not replace the required independently recorded focused-test and broader-regression passes; no emulator/physical-device QA was available. PR #2 remains draft and unmerged. Calendar support remains BS 1975–2083.
+
+
+## Execution update — 28 December 2026 (automation run 5)
+
+- Re-inspected repository branches, open PRs, issues, current master plan and recent Actions runs. PR #1 remains open/draft against `main`; PR #2 remains open/draft and stacked on `feature/calendar-date-selection`. The default branch remains unchanged. PR #2 head before this increment was `d141d59ebe8731d541caca31037fff6c373bbae2`; Android CI runs #45 (push) and #46 (pull_request) both succeeded for that exact head.
+- **Implementation:** `PublicHolidayRepository.load` now loads the bundled `CalendarEngine` and passes it into parsing. Every fixed holiday BS start and end date is checked through `CalendarEngine.toAd`, enforcing the actual supported year and exact month length rather than the previous generic day 1–32 bound. This also rejects BS dates outside the bundled range. Existing ordering and Gregorian-date checks remain.
+- **Regression coverage:** updated `PublicHolidayRepositoryTest` to supply the bundled engine to parsing and added a test that derives a month whose actual length is shorter than 32 days and verifies that the next day is rejected. Existing malformed-format, invalid-month, reversed-range, pending-date and BS/AD cross-check tests remain.
+- Changed files: `app/src/main/java/chronos/skyco/online/data/PublicHolidayRepository.kt`; `app/src/test/java/chronos/skyco/online/data/PublicHolidayRepositoryTest.kt`.
+- Commits: parser `da2a921761e32f71794de553b782acef0bbe7606`; regression test `85fe03ae30917c627b4635668c667e56adf131a5`.
+- A new GitHub Actions run is required for the new final head. Focused local tests and a separate broader local build were not executable through the connected GitHub interface. Device/emulator QA remains outstanding. Do not treat runs #45/#46 as evidence for these later code commits.
+- Calendar data and event dates were not changed. Supported range remains BS 1975–2083; no future year or holiday date was inferred.
+- Next priority: inspect the new head's push and PR CI results; then independently verify tests/build and complete Android device QA. Keep PR #2 draft and unmerged until every required gate and review is satisfied.
+
+- Follow-up integrity hardening: parser now also requires each fixed holiday's BS start/end conversion to equal the corresponding stored Gregorian start/end date. This makes the source pair consistency check active at runtime, not only in the unit test. Commit `8b7cbe1e6db1b901d02aa2b4f665885ed9d70d2f`. The earlier runs #51/#52 covered preceding head `b82e14198195639d5be497a53cde98f5cea93cce` only and do not verify this follow-up commit; fresh CI is required.
+
+
+## Execution update — 28 December 2026 (calculator delivery)
+
+- Rechecked the exact current heads and pull-request CI. PR #1 (`110f0d753a9372de7cca7fd0e3b3a8f0456dbb4c`) passed Android CI run #41. PR #2 (`3bd038ffaa969a550e44501207c0ac6b9fa436ce`) passed push run #54 and pull-request run #55. PR #3 (`54b393faa7bb323bf88d92d4c7971dcc0e3b6331`) passed pull-request run #57.
+- PR #3 adds Gregorian age in years/months/days, total days lived, a next-birthday countdown, BS birthday handling bounded by the verified calendar table, and AD/BS date-difference inputs. Run #56 first exposed missing date-format helpers; they were added in the follow-up commit and run #57 then passed CSV validation, unit tests, debug APK assembly and artifact upload.
+- All three PRs remain open, draft, unmerged and mergeable. PR #2 is stacked on PR #1. Device/emulator QA remains outstanding.
+- The local workspace has no Java/Gradle/Android SDK, so verification is from GitHub Actions; no physical-device result is claimed.
+- Supported BS data remains 1975–2083. No calendar mappings or holiday dates were extrapolated.
+- Next P1 implementation item: English/Nepali localisation and Nepali numeral/month/weekday rendering, after review and integration of the current draft PRs.
+
+## Execution update — 28 December 2026 (localization)
+
+- Draft PR #4 adds a persisted English/Nepali language preference using Preferences DataStore 1.3.0, translations for the current app screens, Nepali month/weekday names and numerals, Nepali-numeral parsing for AD/BS inputs, and tests for language mapping and numeral conversion.
+- Current PR #4 head is `1d2c6a4e83c98385c795628654716cbf7aa49818`. Android CI push run #64 and pull-request run #65 both passed for this exact head: CSV validation, JVM unit tests, debug APK assembly and artifact upload.
+- The README limits its claim to the current screens. The Events screen is still on separate draft PR #1 and is not yet localized.
+- PR #4 is stacked on draft PR #3; all four current project PRs remain open and unmerged. Device/emulator language-switch and persistence QA remains outstanding.
+- Next localization action after PR #1 integration: localize the source-labelled Events screen and verify language switching/persistence on device. Remaining release work includes personal dates/storage, widgets, full functional/device QA and a signed release APK.

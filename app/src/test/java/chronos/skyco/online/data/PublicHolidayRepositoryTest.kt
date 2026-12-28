@@ -24,7 +24,7 @@ class PublicHolidayRepositoryTest {
     private fun loadBundledHolidays(): List<PublicHoliday> {
         val file = File("src/main/assets/calendar/public_holidays_2083.txt")
         assertTrue("2083 public-holiday asset was not found at ${file.absolutePath}", file.isFile)
-        return PublicHolidayRepository.parse(file.readLines())
+        return PublicHolidayRepository.parse(file.readLines(), loadBundledEngine())
     }
 
     @Test
@@ -112,7 +112,70 @@ class PublicHolidayRepositoryTest {
         lines[row] = lines[row].replace("Eid al-Fitr|||||TO_BE_ANNOUNCED", "Eid al-Fitr|2083-12-01|2083-12-01|2027-03-15|2027-03-15|TO_BE_ANNOUNCED")
 
         assertThrows(IllegalArgumentException::class.java) {
-            PublicHolidayRepository.parse(lines)
+            PublicHolidayRepository.parse(lines, loadBundledEngine())
+        }
+    }
+
+    @Test
+    fun rejectsNonCanonicalBsDateStrings() {
+        val lines = File("src/main/assets/calendar/public_holidays_2083.txt").readLines().toMutableList()
+        val row = lines.indexOfFirst { it.startsWith("new-year|") }
+        assertTrue(row > 0)
+        val columns = lines[row].split('|').toMutableList()
+        columns[2] = "2083-1-1"
+        lines[row] = columns.joinToString("|")
+
+        assertThrows(IllegalArgumentException::class.java) {
+            PublicHolidayRepository.parse(lines, loadBundledEngine())
+        }
+    }
+
+    @Test
+    fun rejectsImpossibleBsMonthNumbers() {
+        val lines = File("src/main/assets/calendar/public_holidays_2083.txt").readLines().toMutableList()
+        val row = lines.indexOfFirst { it.startsWith("new-year|") }
+        assertTrue(row > 0)
+        val columns = lines[row].split('|').toMutableList()
+        columns[2] = "2083-13-01"
+        lines[row] = columns.joinToString("|")
+
+        assertThrows(IllegalArgumentException::class.java) {
+            PublicHolidayRepository.parse(lines, loadBundledEngine())
+        }
+    }
+
+    @Test
+    fun rejectsHolidayRangesWhoseBsEndPrecedesTheirStart() {
+        val lines = File("src/main/assets/calendar/public_holidays_2083.txt").readLines().toMutableList()
+        val row = lines.indexOfFirst { it.startsWith("dashain-holiday|") }
+        assertTrue(row > 0)
+        val columns = lines[row].split('|').toMutableList()
+        columns[2] = "2083-07-07"
+        columns[3] = "2083-07-01"
+        lines[row] = columns.joinToString("|")
+
+        assertThrows(IllegalArgumentException::class.java) {
+            PublicHolidayRepository.parse(lines, loadBundledEngine())
+        }
+    }
+    @Test
+    fun rejectsBsDayBeyondTheActualBundledMonthLength() {
+        val lines = File("src/main/assets/calendar/public_holidays_2083.txt").readLines().toMutableList()
+        val row = lines.indexOfFirst { it.startsWith("new-year|") }
+        assertTrue(row > 0)
+        val engine = loadBundledEngine()
+        val month = (1..12).first { candidate ->
+            runCatching { engine.toAd(2083, candidate, 32) }.isFailure
+        }
+        val maxDay = (1..32).last { day ->
+            runCatching { engine.toAd(2083, month, day) }.isSuccess
+        }
+        val columns = lines[row].split('|').toMutableList()
+        columns[2] = "2083-" + month.toString().padStart(2, '0') + "-" + (maxDay + 1).toString().padStart(2, '0')
+        lines[row] = columns.joinToString("|")
+
+        assertThrows(IllegalArgumentException::class.java) {
+            PublicHolidayRepository.parse(lines, engine)
         }
     }
 }

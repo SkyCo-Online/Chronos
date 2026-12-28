@@ -39,10 +39,10 @@ object PublicHolidayRepository {
 
     fun load(assets: AssetManager): List<PublicHoliday> =
         assets.open(ASSET_PATH).bufferedReader().use { reader ->
-            parse(reader.readLines())
+            parse(reader.readLines(), CalendarRepository.load(assets))
         }
 
-    internal fun parse(lines: List<String>): List<PublicHoliday> {
+    internal fun parse(lines: List<String>, calendarEngine: chronos.skyco.online.core.calendar.CalendarEngine): List<PublicHoliday> {
         require(lines.firstOrNull() == EXPECTED_HEADER) {
             "Public-holiday data has an unexpected or missing header."
         }
@@ -65,8 +65,24 @@ object PublicHolidayRepository {
                     require(bsStart != null && bsEnd != null && adStart != null && adEnd != null) {
                         "Fixed public-holiday row ${index + 2} must include BS and AD start/end dates."
                     }
+                    require(compareValuesBy(bsEnd, bsStart, BsDate::year, BsDate::month, BsDate::day) >= 0) {
+                        "Public-holiday row ${index + 2} ends before its BS start date."
+                    }
+                    try {
+                        require(calendarEngine.toAd(bsStart.year, bsStart.month, bsStart.day) == adStart) {
+                            "Public-holiday row ${index + 2} BS start does not match its Gregorian date."
+                        }
+                        require(calendarEngine.toAd(bsEnd.year, bsEnd.month, bsEnd.day) == adEnd) {
+                            "Public-holiday row ${index + 2} BS end does not match its Gregorian date."
+                        }
+                    } catch (error: IllegalArgumentException) {
+                        throw IllegalArgumentException(
+                            "Public-holiday row ${index + 2} contains a BS date outside the supported calendar or month length.",
+                            error
+                        )
+                    }
                     require(!adEnd.isBefore(adStart)) {
-                        "Public-holiday row ${index + 2} ends before it starts."
+                        "Public-holiday row ${index + 2} ends before its Gregorian start date."
                     }
                 } else {
                     require(bsStart == null && bsEnd == null && adStart == null && adEnd == null) {
@@ -97,9 +113,15 @@ object PublicHolidayRepository {
 
     private fun String.toBsDateOrNull(): BsDate? {
         if (isBlank()) return null
-        val parts = split('-')
-        require(parts.size == 3) { "BS date must use YYYY-MM-DD." }
-        return BsDate(parts[0].toInt(), parts[1].toInt(), parts[2].toInt())
+        require(matches(Regex("""\d{4}-\d{2}-\d{2}"""))) {
+            "BS date must use the canonical YYYY-MM-DD format."
+        }
+        val parts = split('-').map(String::toInt)
+        val date = BsDate(parts[0], parts[1], parts[2])
+        require(date.year > 0 && date.month in 1..12 && date.day in 1..32) {
+            "BS date contains an invalid year, month or day."
+        }
+        return date
     }
 
     private fun String.toLocalDateOrNull(): LocalDate? =
