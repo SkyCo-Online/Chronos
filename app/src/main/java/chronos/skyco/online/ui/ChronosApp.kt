@@ -634,6 +634,14 @@ private fun parseBsDate(input: String): BsDate {
     )
 }
 
+private fun formatBsDate(date: BsDate): String {
+    val monthName = monthNames.getOrNull(date.month - 1) ?: "Month ${date.month}"
+    return "${date.day} $monthName ${date.year}"
+}
+
+private fun formatAdDate(date: LocalDate): String =
+    date.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH))
+
 @Composable
 private fun PlaceholderScreen(title: String, description: String) {
     Column(Modifier.fillMaxSize().padding(24.dp),
