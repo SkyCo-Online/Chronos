@@ -69,8 +69,12 @@ object PublicHolidayRepository {
                         "Public-holiday row ${index + 2} ends before its BS start date."
                     }
                     try {
-                        calendarEngine.toAd(bsStart.year, bsStart.month, bsStart.day)
-                        calendarEngine.toAd(bsEnd.year, bsEnd.month, bsEnd.day)
+                        require(calendarEngine.toAd(bsStart.year, bsStart.month, bsStart.day) == adStart) {
+                            "Public-holiday row ${index + 2} BS start does not match its Gregorian date."
+                        }
+                        require(calendarEngine.toAd(bsEnd.year, bsEnd.month, bsEnd.day) == adEnd) {
+                            "Public-holiday row ${index + 2} BS end does not match its Gregorian date."
+                        }
                     } catch (error: IllegalArgumentException) {
                         throw IllegalArgumentException(
                             "Public-holiday row ${index + 2} contains a BS date outside the supported calendar or month length.",
