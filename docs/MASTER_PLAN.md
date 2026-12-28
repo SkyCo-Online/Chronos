@@ -338,3 +338,14 @@ CHRONOS is not release-ready until all mandatory criteria below have evidence:
 - Device QA for Room persistence across process restart and personal-date create/delete remains pending.
 - P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. No PR merge or release was attempted.
 - Next: run focused parser tests and the full Android CI on the new exact head; then inspect Room migration/schema and Events-screen localisation integration before expanding personal-date behaviour.
+
+## Execution record — 28 December 2026, 21:38 Brisbane
+
+- Inspected the active feature/personal-events branch, authoritative roadmap, five open draft PRs, branch list, and personal-events exact-head CI.
+- PR #5 head at inspection: 1f3488206ecaa8707880e7dbc23e6f4432352ebb; GitHub Actions run #81 completed successfully for that exact commit (pull_request event).
+- Added two focused parser regression tests in PersonalEventDateParserTest.kt: surrounding whitespace is trimmed for Gregorian input, and a BS day of 33 is rejected by the bundled CalendarEngine. No production parser behavior or calendar data changed.
+- Test commit: cf83ba230d9135d8e98bb573f89344637a9acba2 on feature/personal-events.
+- The new test commit has not yet been independently executed; exact-head CI is required. Run #81 predates this new commit and does not verify it.
+- PR #5 remains open and draft, stacked on PR #2. PRs #1–#5 remain open drafts; no merges or releases were performed.
+- Calendar range remains BS 1975–2083. No new mappings, month lengths, or holiday dates were added.
+- Next: inspect exact-head CI for the new test commit, then complete focused and broader tests. Device QA for personal-date create/delete/restart and language switching remains outstanding.
