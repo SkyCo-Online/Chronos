@@ -37,18 +37,27 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Text as MaterialText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import chronos.skyco.online.data.LanguagePreferences
 import chronos.skyco.online.core.calendar.CalendarEngine
 import chronos.skyco.online.core.calendar.AgeCalculation
 import chronos.skyco.online.core.calendar.BsDate
@@ -60,6 +69,7 @@ import java.time.LocalDate
 import java.time.format.TextStyle
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 private enum class AppTab(val label: String) {
     HOME("Home"), CALENDAR("Calendar"), CONVERT("Convert"), EVENTS("Events"), SETTINGS("Settings")
@@ -71,6 +81,25 @@ private enum class DateInputSystem(val label: String, val placeholder: String) {
     AD("AD", "2026-12-27"), BS("BS", "2083-09-12")
 }
 
+private val LocalAppLanguage = compositionLocalOf { AppLanguage.ENGLISH }
+
+@Composable
+private fun Text(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = LocalTextStyle.current,
+    color: Color = Color.Unspecified,
+    fontWeight: FontWeight? = null
+) {
+    MaterialText(
+        text = LocalAppLanguage.current.localize(text),
+        modifier = modifier,
+        style = style,
+        color = color,
+        fontWeight = fontWeight
+    )
+}
+
 private val monthNames = listOf(
     "Baisakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin",
     "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"
@@ -80,42 +109,48 @@ private val weekDays = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 @Composable
 fun ChronosApp(engine: CalendarEngine?) {
     var selectedTab by remember { mutableStateOf(AppTab.HOME) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val language by remember(context) {
+        LanguagePreferences.observe(context)
+    }.collectAsState(initial = AppLanguage.ENGLISH)
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            NavigationBar {
-                AppTab.entries.forEach { tab ->
-                    val icon = when (tab) {
-                        AppTab.HOME -> Icons.Default.Home
-                        AppTab.CALENDAR -> Icons.Default.CalendarMonth
-                        AppTab.CONVERT -> Icons.Default.SwapHoriz
-                        AppTab.EVENTS -> Icons.Default.Event
-                        AppTab.SETTINGS -> Icons.Default.Settings
+    CompositionLocalProvider(LocalAppLanguage provides language) {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            bottomBar = {
+                NavigationBar {
+                    AppTab.entries.forEach { tab ->
+                        val icon = when (tab) {
+                            AppTab.HOME -> Icons.Default.Home
+                            AppTab.CALENDAR -> Icons.Default.CalendarMonth
+                            AppTab.CONVERT -> Icons.Default.SwapHoriz
+                            AppTab.EVENTS -> Icons.Default.Event
+                            AppTab.SETTINGS -> Icons.Default.Settings
+                        }
+                        NavigationBarItem(
+                            selected = selectedTab == tab,
+                            onClick = { selectedTab = tab },
+                            icon = { Icon(icon, contentDescription = language.localize(tab.label)) },
+                            label = { Text(tab.label) }
+                        )
                     }
-                    NavigationBarItem(
-                        selected = selectedTab == tab,
-                        onClick = { selectedTab = tab },
-                        icon = { Icon(icon, contentDescription = tab.label) },
-                        label = { Text(tab.label) }
-                    )
                 }
             }
-        }
-    ) { innerPadding ->
-        Box(Modifier.fillMaxSize().padding(innerPadding)) {
-            when (selectedTab) {
-                AppTab.HOME -> HomeScreen(engine)
-                AppTab.CALENDAR -> CalendarScreen(engine)
-                AppTab.CONVERT -> ConverterScreen(engine)
-                AppTab.EVENTS -> PlaceholderScreen(
-                    "Events",
-                    "Festival listings, holiday sources, countdowns and personal events are planned for the next milestone."
-                )
-                AppTab.SETTINGS -> PlaceholderScreen(
-                    "Settings",
-                    "Language, appearance, privacy and local backup controls will be added in a later milestone."
-                )
+        ) { innerPadding ->
+            Box(Modifier.fillMaxSize().padding(innerPadding)) {
+                when (selectedTab) {
+                    AppTab.HOME -> HomeScreen(engine)
+                    AppTab.CALENDAR -> CalendarScreen(engine)
+                    AppTab.CONVERT -> ConverterScreen(engine)
+                    AppTab.EVENTS -> PlaceholderScreen(
+                        "Events",
+                        "Festival listings, holiday sources, countdowns and personal events are planned for the next milestone."
+                    )
+                    AppTab.SETTINGS -> SettingsScreen(language) { selectedLanguage ->
+                        scope.launch { LanguagePreferences.save(context, selectedLanguage) }
+                    }
+                }
             }
         }
     }
@@ -356,6 +391,7 @@ private fun ConverterScreen(engine: CalendarEngine?) {
 
 @Composable
 private fun ConversionTool(engine: CalendarEngine?) {
+    val language = LocalAppLanguage.current
     var direction by remember { mutableStateOf(ConversionDirection.BS_TO_AD) }
     var input by remember { mutableStateOf("") }
     var output by remember { mutableStateOf<String?>(null) }
@@ -398,14 +434,14 @@ private fun ConversionTool(engine: CalendarEngine?) {
                     output = null
                 } else {
                     runCatching {
-                        val parts = input.trim().split("-")
+                        val parts = input.trim().toWesternDigits().split("-")
                         require(parts.size == 3) { "Use the YYYY-MM-DD format." }
                         if (direction == ConversionDirection.BS_TO_AD) {
                             val bsYear = parts[0].toInt()
                             val ad = engine.toAd(bsYear, parts[1].toInt(), parts[2].toInt())
                             "AD $ad\nWeekday: ${ad.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)}\nData evidence: ${engine.evidenceFor(bsYear)}\nSource references: ${engine.sourcesFor(bsYear)}"
                         } else {
-                            val mapping = engine.toBs(LocalDate.parse(input.trim()))
+                            val mapping = engine.toBs(LocalDate.parse(input.trim().toWesternDigits()))
                             val bs = mapping.bsDate
                             "BS ${bs.year}-${bs.month.toString().padStart(2, '0')}-${bs.day.toString().padStart(2, '0')}\nWeekday: ${mapping.adDate.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)}\nData evidence: ${mapping.evidence}\nSource references: ${mapping.sources}"
                         }
@@ -414,7 +450,7 @@ private fun ConversionTool(engine: CalendarEngine?) {
                         error = null
                     }.onFailure {
                         output = null
-                        error = it.message ?: "That date could not be converted."
+                        error = localizedFailure(language, it.message, "That date could not be converted.")
                     }
                 }
             },
@@ -443,6 +479,7 @@ private fun ConversionTool(engine: CalendarEngine?) {
 
 @Composable
 private fun AgeCalculatorTool(engine: CalendarEngine?) {
+    val language = LocalAppLanguage.current
     var inputSystem by remember { mutableStateOf(DateInputSystem.AD) }
     var birthDateInput by remember { mutableStateOf("") }
     var calculation by remember { mutableStateOf<AgeCalculation?>(null) }
@@ -477,7 +514,7 @@ private fun AgeCalculatorTool(engine: CalendarEngine?) {
                     error = null
                 }.onFailure {
                     calculation = null
-                    error = it.message ?: "That date could not be calculated."
+                    error = localizedFailure(language, it.message, "That date could not be calculated.")
                 }
             },
             modifier = Modifier.fillMaxWidth()
@@ -516,6 +553,7 @@ private fun AgeCalculatorTool(engine: CalendarEngine?) {
 
 @Composable
 private fun DateDifferenceTool(engine: CalendarEngine?) {
+    val language = LocalAppLanguage.current
     var firstSystem by remember { mutableStateOf(DateInputSystem.AD) }
     var secondSystem by remember { mutableStateOf(DateInputSystem.AD) }
     var firstInput by remember { mutableStateOf("") }
@@ -552,7 +590,7 @@ private fun DateDifferenceTool(engine: CalendarEngine?) {
                     error = null
                 }.onFailure {
                     difference = null
-                    error = it.message ?: "Those dates could not be compared."
+                    error = localizedFailure(language, it.message, "Those dates could not be compared.")
                 }
             },
             modifier = Modifier.fillMaxWidth()
@@ -615,7 +653,7 @@ private fun DateInputField(
 
 private fun parseDateInput(input: String, system: DateInputSystem, engine: CalendarEngine?): LocalDate =
     when (system) {
-        DateInputSystem.AD -> LocalDate.parse(input.trim())
+        DateInputSystem.AD -> LocalDate.parse(input.trim().toWesternDigits())
         DateInputSystem.BS -> {
             val calendarEngine = engine
                 ?: throw IllegalArgumentException("Calendar data is unavailable.")
@@ -625,7 +663,7 @@ private fun parseDateInput(input: String, system: DateInputSystem, engine: Calen
     }
 
 private fun parseBsDate(input: String): BsDate {
-    val parts = input.trim().split("-")
+    val parts = input.trim().toWesternDigits().split("-")
     require(parts.size == 3) { "Use the YYYY-MM-DD format." }
     return BsDate(
         year = parts[0].toInt(),
@@ -641,6 +679,54 @@ private fun formatBsDate(date: BsDate): String {
 
 private fun formatAdDate(date: LocalDate): String =
     date.format(DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH))
+
+@Composable
+private fun SettingsScreen(
+    language: AppLanguage,
+    onLanguageChange: (AppLanguage) -> Unit
+) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text("Settings", style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold)
+        Card(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Language", style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FilterChip(
+                        selected = language == AppLanguage.ENGLISH,
+                        onClick = { onLanguageChange(AppLanguage.ENGLISH) },
+                        label = { Text("English") }
+                    )
+                    FilterChip(
+                        selected = language == AppLanguage.NEPALI,
+                        onClick = { onLanguageChange(AppLanguage.NEPALI) },
+                        label = { Text("नेपाली") }
+                    )
+                }
+                Text("Choose the language used throughout CHRONOS.",
+                    style = MaterialTheme.typography.bodyMedium)
+                Text("Your choice is saved on this device.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+private fun localizedFailure(
+    language: AppLanguage,
+    message: String?,
+    fallback: String
+): String =
+    if (language == AppLanguage.NEPALI) {
+        language.localize("Date invalid or outside the supported calendar range.")
+    } else {
+        message ?: fallback
+    }
 
 @Composable
 private fun PlaceholderScreen(title: String, description: String) {
