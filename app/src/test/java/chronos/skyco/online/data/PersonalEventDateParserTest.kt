@@ -62,4 +62,20 @@ class PersonalEventDateParserTest {
         val years = csv.readLines().drop(1).filter(String::isNotBlank).map(::parseCalendarRow)
         return CalendarEngine(years)
     }
+
+    @Test
+    fun trimsSurroundingWhitespaceFromGregorianDate() {
+        assertEquals(
+            LocalDate.of(2027, 3, 1),
+            parsePersonalEventDate(" 2027-03-01 ", PersonalEventCalendar.AD, engine = null)
+        )
+    }
+
+    @Test
+    fun rejectsBikramDayBeyondMaximumPossibleMonthLength() {
+        val engine = loadBundledEngine()
+        assertThrows(IllegalArgumentException::class.java) {
+            parsePersonalEventDate("2083-01-33", PersonalEventCalendar.BS, engine)
+        }
+    }
 }
