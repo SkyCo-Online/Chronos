@@ -372,3 +372,15 @@ CHRONOS is not release-ready until all mandatory criteria below have evidence:
 - Supported calendar range remains BS 1975–2083. No new annual mappings, month lengths or holiday records were introduced.
 - P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. Room persistence across process restart, in-memory/Android database integration tests, emulator/physical-device QA and Events-screen localisation remain outstanding.
 - Next: inspect exact-head CI for this test commit, then add a Room in-memory DAO test (or Android instrumentation test if the current build configuration supports it) to verify ordering, insertion, observation and deletion against the actual Room implementation.
+
+
+## Execution record — 29 December 2026, 06:38 Brisbane
+
+- Re-inspected repository metadata, all five open draft PRs, branches, current master plan and exact-head Android CI. PR #5 remains open/draft, stacked on PR #2, and has no submitted reviews. No issues were returned by the recent-issues query. Main remains unchanged.
+- Android CI run #91 passed for implementation/test commit `53142a882192c40ea0ca748149df4c9951d741ce`; run #93 passed for exact PR #5 head `f7e4d3c4d9e482dc1df99b4c43704440c0f7104d`. Both completed calendar CSV validation, JVM unit tests, debug APK assembly and artifact upload. These are CI passes, not device QA.
+- Code review found the prior live-flow test published an update before obtaining the second Flow value, so it did not prove that an already-active subscriber received an update. Strengthened `PersonalEventRepositoryTest.exposesLivePersonalEventUpdatesFromDao` to start collection undispatched before publishing and await the matching update from that same collector. This closes a test-quality gap without changing production behaviour or calendar data.
+- Test commit: `5e2110ef941ff12951900b7994fcd06f0d87d00e` on `feature/personal-events`. A fresh exact-head CI run is required; earlier runs do not verify this new commit.
+- The current PR #5 implementation includes Room database version 1, a date-indexed personal-events table, stable date/title/ID ordering, insert/delete DAO operations and timezone-independent epoch-day storage. Room in-memory integration tests, schema migration strategy, process-restart verification and device QA remain outstanding. The current Gradle configuration has JUnit only in local unit tests; no Room testing or Android instrumentation dependencies are configured.
+- Supported BS range remains 1975–2083. No mappings, month lengths, holiday dates or provenance were changed.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. PRs #1–#5 remain draft and unmerged. No release was published.
+- Next priority: run CI on the strengthened flow test, then add a genuine Room in-memory/instrumentation test using supported Android test dependencies and verify insertion, ordering, observation and deletion against SQLite. Follow with process-restart and emulator QA.
