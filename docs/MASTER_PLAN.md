@@ -360,3 +360,15 @@ CHRONOS is not release-ready until all mandatory criteria below have evidence:
 - Updated the current execution record after the implementation commit. Calendar data and supported range remain unchanged at BS 1975–2083.
 - P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. PR #5 remains draft and unmerged. Device QA (Room persistence across restart, create/delete, language switching) remains outstanding.
 - Next: inspect the new CI run, fix any compile/test failures, then add an Android Room instrumentation test or an appropriate in-memory database test before claiming persistence behavior is verified.
+
+
+## Execution record — 29 December 2026, 03:42 Brisbane
+
+- Rechecked repository metadata, active personal-events branch, authoritative master plan, PR #5 changed-file list and exact recent CI evidence. PR #5 remains open/draft and stacked on PR #2; no merge or release was attempted.
+- Corrected prior run reporting using connected GitHub Actions evidence: Android CI push run #87 passed for implementation commit `afa8ef0bbec53b10dc81a882057e6e7a34a0b76c`; Android CI push run #88 passed for the documentation commit `d13e087ca304db0d789a21ddc21996bfb05af37b`. Both completed CSV validation, JVM unit tests, debug APK assembly and artifact upload.
+- Inspected Room DAO and repository. The DAO exposes a Flow ordered by date, title and stable ID; the repository returns that Flow directly. Existing repository tests used an empty Flow and did not assert that UI subscribers receive subsequent DAO updates.
+- Added a sixth repository test, `exposesLivePersonalEventUpdatesFromDao`, using a MutableStateFlow-backed recording DAO. It verifies that a subscriber sees the initial empty list and subsequently sees a published event list through the repository Flow. No production code, schema, calendar mapping or dependency changed.
+- Test commit: `53142a882192c40ea0ca748149df4c9951d741ce` on `feature/personal-events`. This commit resets exact-head verification; no result is claimed until a new CI run completes.
+- Supported calendar range remains BS 1975–2083. No new annual mappings, month lengths or holiday records were introduced.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. Room persistence across process restart, in-memory/Android database integration tests, emulator/physical-device QA and Events-screen localisation remain outstanding.
+- Next: inspect exact-head CI for this test commit, then add a Room in-memory DAO test (or Android instrumentation test if the current build configuration supports it) to verify ordering, insertion, observation and deletion against the actual Room implementation.
