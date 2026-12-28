@@ -14,7 +14,7 @@ CHRONOS is an independent, privacy-focused Android calendar and date utility. It
 
 ## First development milestone
 
-The initial implementation establishes the Android project, a local Bikram Sambat date-mapping engine, a dual-date dashboard, a month view, a date converter, an age calculator, and a date-difference calculator. The calendar engine reads its bundled CSV table and refuses to calculate outside the data range.
+The implementation includes a local Bikram Sambat date-mapping engine, a dual-date dashboard, a month view, a date converter, age and date-difference calculators, and a saved English/Nepali language selector. The selector localizes the current screens, including calendar names and Nepali numerals. The calendar engine reads its bundled CSV table and refuses to calculate outside the data range.
 
 ## Calendar data and accuracy
 
@@ -29,7 +29,7 @@ See [Calendar data notes](docs/CALENDAR_DATA.md) and [third-party notices](THIRD
 - Dual-calendar home dashboard
 - Monthly calendar with BS and Gregorian dates
 - BS ↔ AD conversion
-- English and Nepali localisation
+- Complete localization of the integrated event catalogue and any remaining screens
 - Festivals and public holidays with source/status labels
 - Personal events, bookmarks, and local backup/restore
 - Customisable Android home-screen widgets
@@ -57,3 +57,6 @@ CHRONOS does not request internet, location, contacts, or account permissions in
 This repository is under active development. A successful source commit or CI build is not a substitute for installation and testing on a real Android device or emulator. No production APK is claimed until that verification is completed.
 
 The calculators accept Gregorian dates directly and convert Bikram Sambat inputs through the bundled year table. BS birthday anniversaries beyond that table are reported as unavailable rather than estimated.
+
+
+The language preference is saved with Preferences DataStore. The source-labelled Events screen remains in draft PR #1 and needs localization when that feature is integrated.
