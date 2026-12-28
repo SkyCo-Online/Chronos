@@ -1,6 +1,8 @@
 package chronos.skyco.online.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,7 +50,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import chronos.skyco.online.core.calendar.CalendarEngine
+import chronos.skyco.online.core.calendar.AgeCalculation
+import chronos.skyco.online.core.calendar.BsDate
+import chronos.skyco.online.core.calendar.DateDifference
 import chronos.skyco.online.core.calendar.DateMapping
+import chronos.skyco.online.core.calendar.calculateAge
+import chronos.skyco.online.core.calendar.calculateDateDifference
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.time.format.DateTimeFormatter
@@ -59,6 +66,10 @@ private enum class AppTab(val label: String) {
 }
 
 private enum class ConversionDirection { BS_TO_AD, AD_TO_BS }
+private enum class DateTool(val label: String) { CONVERT("Convert"), AGE("Age"), DIFFERENCE("Difference") }
+private enum class DateInputSystem(val label: String, val placeholder: String) {
+    AD("AD", "2026-12-27"), BS("BS", "2083-09-12")
+}
 
 private val monthNames = listOf(
     "Baisakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin",
@@ -317,13 +328,40 @@ private fun CalendarScreen(engine: CalendarEngine?) {
 
 @Composable
 private fun ConverterScreen(engine: CalendarEngine?) {
+    var selectedTool by remember { mutableStateOf(DateTool.CONVERT) }
+
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text("Date tools", style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DateTool.entries.forEach { tool ->
+                FilterChip(
+                    selected = selectedTool == tool,
+                    onClick = { selectedTool = tool },
+                    label = { Text(tool.label) }
+                )
+            }
+        }
+
+        when (selectedTool) {
+            DateTool.CONVERT -> ConversionTool(engine)
+            DateTool.AGE -> AgeCalculatorTool(engine)
+            DateTool.DIFFERENCE -> DateDifferenceTool(engine)
+        }
+    }
+}
+
+@Composable
+private fun ConversionTool(engine: CalendarEngine?) {
     var direction by remember { mutableStateOf(ConversionDirection.BS_TO_AD) }
     var input by remember { mutableStateOf("") }
     var output by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    Column(Modifier.fillMaxSize().padding(22.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("Date converter", style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -401,6 +439,199 @@ private fun ConverterScreen(engine: CalendarEngine?) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
+
+@Composable
+private fun AgeCalculatorTool(engine: CalendarEngine?) {
+    var inputSystem by remember { mutableStateOf(DateInputSystem.AD) }
+    var birthDateInput by remember { mutableStateOf("") }
+    var calculation by remember { mutableStateOf<AgeCalculation?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val today = LocalDate.now()
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("Age calculator", style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold)
+        Text("Calculate age as of ${formatAdDate(today)}.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        DateInputField(
+            title = "Date of birth",
+            system = inputSystem,
+            onSystemChange = { inputSystem = it; calculation = null; error = null },
+            value = birthDateInput,
+            onValueChange = { birthDateInput = it; calculation = null; error = null }
+        )
+        Button(
+            onClick = {
+                runCatching {
+                    if (inputSystem == DateInputSystem.BS) {
+                        val calendarEngine = engine
+                            ?: throw IllegalArgumentException("Calendar data is unavailable.")
+                        calculateAge(parseBsDate(birthDateInput), calendarEngine, today)
+                    } else {
+                        calculateAge(LocalDate.parse(birthDateInput.trim()), today)
+                    }
+                }.onSuccess {
+                    calculation = it
+                    error = null
+                }.onFailure {
+                    calculation = null
+                    error = it.message ?: "That date could not be calculated."
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Calculate age") }
+
+        if (error != null) {
+            Text(error.orEmpty(), color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium)
+        }
+        calculation?.let { result ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Exact age", style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold)
+                    Text("${result.years} years, ${result.months} months, ${result.days} days",
+                        style = MaterialTheme.typography.bodyLarge)
+                    Text("${result.totalDaysLived} days lived")
+                    if (result.nextBirthday != null) {
+                        Text("Next birthday: AD ${formatAdDate(result.nextBirthday)}")
+                        if (inputSystem == DateInputSystem.BS && engine != null) {
+                            val bsBirthday = runCatching { engine.toBs(result.nextBirthday).bsDate }.getOrNull()
+                            if (bsBirthday != null) Text("BS ${formatBsDate(bsBirthday)}")
+                        }
+                        Text("${result.daysUntilNextBirthday} days remaining")
+                    } else {
+                        Text("The next BS birthday is outside the bundled calendar range, so it is not estimated.")
+                    }
+                }
+            }
+        }
+        Text("Age years, months, and days use Gregorian dates. BS birthday anniversaries use only bundled year data and are not estimated beyond that range.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun DateDifferenceTool(engine: CalendarEngine?) {
+    var firstSystem by remember { mutableStateOf(DateInputSystem.AD) }
+    var secondSystem by remember { mutableStateOf(DateInputSystem.AD) }
+    var firstInput by remember { mutableStateOf("") }
+    var secondInput by remember { mutableStateOf("") }
+    var difference by remember { mutableStateOf<DateDifference?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("Date difference", style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold)
+        DateInputField(
+            title = "First date",
+            system = firstSystem,
+            onSystemChange = { firstSystem = it; difference = null; error = null },
+            value = firstInput,
+            onValueChange = { firstInput = it; difference = null; error = null }
+        )
+        DateInputField(
+            title = "Second date",
+            system = secondSystem,
+            onSystemChange = { secondSystem = it; difference = null; error = null },
+            value = secondInput,
+            onValueChange = { secondInput = it; difference = null; error = null }
+        )
+        Button(
+            onClick = {
+                runCatching {
+                    calculateDateDifference(
+                        parseDateInput(firstInput, firstSystem, engine),
+                        parseDateInput(secondInput, secondSystem, engine)
+                    )
+                }.onSuccess {
+                    difference = it
+                    error = null
+                }.onFailure {
+                    difference = null
+                    error = it.message ?: "Those dates could not be compared."
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Calculate difference") }
+
+        if (error != null) {
+            Text(error.orEmpty(), color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium)
+        }
+        difference?.let { result ->
+            Card(modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Elapsed difference", style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold)
+                    Text("${result.totalDays} days", style = MaterialTheme.typography.bodyLarge)
+                    Text("${result.fullWeeks} weeks, ${result.remainingDays} days")
+                    Text("${result.years} years, ${result.months} months, ${result.days} days")
+                    Text("The result is absolute, regardless of input order.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        Text("Enter each date in its selected calendar system. BS dates require a year in the bundled calendar data.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun DateInputField(
+    title: String,
+    system: DateInputSystem,
+    onSystemChange: (DateInputSystem) -> Unit,
+    value: String,
+    onValueChange: (String) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DateInputSystem.entries.forEach { option ->
+                FilterChip(
+                    selected = system == option,
+                    onClick = { onSystemChange(option) },
+                    label = { Text(option.label) }
+                )
+            }
+        }
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text("$title (${system.label})") },
+            placeholder = { Text(system.placeholder) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii)
+        )
+    }
+}
+
+private fun parseDateInput(input: String, system: DateInputSystem, engine: CalendarEngine?): LocalDate =
+    when (system) {
+        DateInputSystem.AD -> LocalDate.parse(input.trim())
+        DateInputSystem.BS -> {
+            val calendarEngine = engine
+                ?: throw IllegalArgumentException("Calendar data is unavailable.")
+            val date = parseBsDate(input)
+            calendarEngine.toAd(date.year, date.month, date.day)
+        }
+    }
+
+private fun parseBsDate(input: String): BsDate {
+    val parts = input.trim().split("-")
+    require(parts.size == 3) { "Use the YYYY-MM-DD format." }
+    return BsDate(
+        year = parts[0].toInt(),
+        month = parts[1].toInt(),
+        day = parts[2].toInt()
+    )
 }
 
 @Composable

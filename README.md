@@ -14,7 +14,7 @@ CHRONOS is an independent, privacy-focused Android calendar and date utility. It
 
 ## First development milestone
 
-The initial implementation establishes the Android project, a local Bikram Sambat date-mapping engine, a dual-date dashboard, a month view, and a date converter. The calendar engine reads its bundled CSV table and refuses to calculate outside the data range.
+The initial implementation establishes the Android project, a local Bikram Sambat date-mapping engine, a dual-date dashboard, a month view, a date converter, an age calculator, and a date-difference calculator. The calendar engine reads its bundled CSV table and refuses to calculate outside the data range.
 
 ## Calendar data and accuracy
 
@@ -31,7 +31,6 @@ See [Calendar data notes](docs/CALENDAR_DATA.md) and [third-party notices](THIRD
 - BS ↔ AD conversion
 - English and Nepali localisation
 - Festivals and public holidays with source/status labels
-- Age and date-difference calculators
 - Personal events, bookmarks, and local backup/restore
 - Customisable Android home-screen widgets
 - Light, dark, and AMOLED themes
@@ -56,3 +55,5 @@ CHRONOS does not request internet, location, contacts, or account permissions in
 ## Development status
 
 This repository is under active development. A successful source commit or CI build is not a substitute for installation and testing on a real Android device or emulator. No production APK is claimed until that verification is completed.
+
+The calculators accept Gregorian dates directly and convert Bikram Sambat inputs through the bundled year table. BS birthday anniversaries beyond that table are reported as unavailable rather than estimated.
