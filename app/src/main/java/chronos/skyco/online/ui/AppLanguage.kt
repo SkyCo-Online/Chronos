@@ -116,15 +116,15 @@ private val nepaliTranslations = mapOf(
     "Saturday" to "शनिबार", "Sat" to "शनि"
 )
 
+private val orderedNepaliTranslations = nepaliTranslations.entries.sortedByDescending { it.key.length }
+
 private const val westernDigits = "0123456789"
 private const val nepaliDigits = "०१२३४५६७८९"
 
 fun AppLanguage.localize(text: String): String {
     if (this == AppLanguage.ENGLISH) return text
     var translated = text
-    nepaliTranslations.entries
-        .sortedByDescending { it.key.length }
-        .forEach { (english, nepali) -> translated = translated.replace(english, nepali) }
+    orderedNepaliTranslations.forEach { (english, nepali) -> translated = translated.replace(english, nepali) }
     return translated.toNepaliDigits()
 }
 
