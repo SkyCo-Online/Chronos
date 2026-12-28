@@ -475,7 +475,6 @@ private fun ConverterScreen(engine: CalendarEngine?) {
 
 
 @Composable
-@Composable
 private fun EventsScreen(
     publicHolidays: List<PublicHoliday>,
     engine: CalendarEngine?,
