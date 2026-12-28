@@ -349,3 +349,14 @@ CHRONOS is not release-ready until all mandatory criteria below have evidence:
 - PR #5 remains open and draft, stacked on PR #2. PRs #1–#5 remain open drafts; no merges or releases were performed.
 - Calendar range remains BS 1975–2083. No new mappings, month lengths, or holiday dates were added.
 - Next: inspect exact-head CI for the new test commit, then complete focused and broader tests. Device QA for personal-date create/delete/restart and language switching remains outstanding.
+
+## Execution record — 29 December 2026, 00:46 Brisbane
+
+- Rechecked repository metadata, all six branches, all five open pull requests, open issues, the active personal-events PR and recent Actions history. No open issues were returned. PRs #1–#5 remain open drafts; PR #5 is stacked on PR #2 and has no submitted reviews.
+- Corrected the previous execution's CI status: Android CI run #85 completed successfully for exact personal-events head `a4f36e01478f633dde7dcc91a0add51295c31a78`. Earlier runs #82–#84 are not substituted for this exact-head result.
+- Inspected the Room repository and found its title constraints (trim, non-empty, maximum 80 characters) and deletion delegation lacked direct repository unit tests.
+- Added `app/src/test/java/chronos/skyco/online/data/PersonalEventRepositoryTest.kt` with five tests: trimmed title + epoch-day storage, blank-title rejection without DAO write, over-limit rejection without DAO write, exact-limit acceptance, and deletion by stable ID. The tests use a recording DAO; they do not claim to test Room disk persistence or process restart.
+- Test commit: `afa8ef0bbec53b10dc81a882057e6e7a34a0b76c` on `feature/personal-events`. This new commit requires fresh focused and full CI; no local Gradle execution or CI success is claimed yet.
+- Updated the current execution record after the implementation commit. Calendar data and supported range remain unchanged at BS 1975–2083.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. PR #5 remains draft and unmerged. Device QA (Room persistence across restart, create/delete, language switching) remains outstanding.
+- Next: inspect the new CI run, fix any compile/test failures, then add an Android Room instrumentation test or an appropriate in-memory database test before claiming persistence behavior is verified.
