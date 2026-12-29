@@ -470,3 +470,17 @@ Calendar policy unchanged: supported BS range remains 1975–2083; no mappings, 
 - PR #5 remains open and draft; no merge was attempted. P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. The merge gates are not met.
 - Calendar safeguard unchanged: supported BS range remains 1975–2083. No unsupported annual rows or inferred festival/holiday dates were added.
 - Next: verify fresh push and pull-request CI for `7bb2699`; inspect the emulator instrumentation report. If it passes, add separate repository/Compose journey coverage. Physical-device QA and the remaining product requirements (Events localization, bookmarks, recurrence/reminders, backup/restore, widgets, accessibility/performance and signed release acceptance) remain open.
+
+
+## Execution update — 30 December 2026, 00:43 Brisbane
+
+- Rechecked current public SkyCo information. The status page remains last updated 20 December 2026 and says Chronos is a published browser route, not a continuous uptime check; it does not establish Android release status.
+- Inspected the current feature/personal-events master plan, six branch names, open-issue search, latest test source and exact-head GitHub Actions runs. The repository search returned no open issue results; branch inventory includes the five feature branches and main.
+- Corrected the previous execution record: CI runs #115 (push) and #117 (pull request) both failed on commit 7bb2699. Calendar validation, JVM tests, APK assembly and emulator boot succeeded; the Room instrumentation test failed at Kotlin compilation.
+- Retrieved the actual job log. In addition to the missing kotlinx.coroutines.flow.first import, it reported unresolved launch and a suspension call outside a coroutine body. The previous fix was therefore incomplete.
+- Corrected PersonalEventRoomIntegrationTest.kt in commit 5d52c4d175b08cf7a6bc884501de77bb1a43f90d: added explicit imports for flow.first, launch, and cancelAndJoin; retained deterministic initial/deletion emission synchronization; simplified the collector to complete the initial and deletion deferred values exactly once; and uses cancelAndJoin() in cleanup.
+- The latest commit is on feature/personal-events. No production code, schema, dependencies, calendar rows, month lengths, holidays, signing material or production settings changed.
+- Focused test compilation, emulator execution, broader build and exact-head CI for 5d52c4d are not yet verified. Prior runs #115/#117 are failed evidence and cannot be reused.
+- PR #5 remains open/draft; no merge. P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. No merge gate is satisfied for the corrected head.
+- Calendar boundary remains BS 1975–2083. No unsupported mappings or inferred observances were added.
+- Next: inspect fresh CI for 5d52c4d; if the instrumentation test compiles and passes, inspect its XML/report artifact and proceed to repository/Compose create-delete-restart coverage. Physical-device QA, Events localization, bookmarks, recurrence/reminders, backup/restore, widgets, accessibility/performance and signed-release acceptance remain outstanding.
