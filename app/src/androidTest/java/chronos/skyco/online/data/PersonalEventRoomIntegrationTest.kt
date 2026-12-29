@@ -5,7 +5,10 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.time.LocalDate
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -57,11 +60,18 @@ class PersonalEventRoomIntegrationTest {
         val persisted = reopenedDao.observeAll().first()
         assertEquals(orderedBeforeClose, persisted)
 
+        // Subscribe before deletion so the second emission must come from Room invalidation.
+        val observedUpdates = mutableListOf<List<PersonalEventEntity>>()
+        val collector = launch(start = CoroutineStart.UNDISPATCHED) {
+            reopenedDao.observeAll().take(2).toList(observedUpdates)
+        }
+
         reopenedDao.deleteById(alphaId)
-        assertEquals(
-            listOf("zulu", "Zeta"),
-            reopenedDao.observeAll().first().map { it.title }
-        )
+        collector.join()
+
+        assertEquals(2, observedUpdates.size)
+        assertEquals(listOf("Alpha", "zulu", "Zeta"), observedUpdates[0].map { it.title })
+        assertEquals(listOf("zulu", "Zeta"), observedUpdates[1].map { it.title })
     }
 
     private fun openDatabase(): ChronosDatabase =
