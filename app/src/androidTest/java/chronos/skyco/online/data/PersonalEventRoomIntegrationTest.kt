@@ -5,11 +5,11 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -60,18 +60,38 @@ class PersonalEventRoomIntegrationTest {
         val persisted = reopenedDao.observeAll().first()
         assertEquals(orderedBeforeClose, persisted)
 
-        // Subscribe before deletion so the second emission must come from Room invalidation.
+        // Wait for the initial snapshot before deleting, so the next emission
+        // must be delivered to this already-active Room Flow collector.
+        val initialEmission = CompletableDeferred<List<PersonalEventEntity>>()
+        val deletionEmission = CompletableDeferred<List<PersonalEventEntity>>()
         val observedUpdates = mutableListOf<List<PersonalEventEntity>>()
         val collector = launch(start = CoroutineStart.UNDISPATCHED) {
-            reopenedDao.observeAll().take(2).toList(observedUpdates)
+            reopenedDao.observeAll().collect { events ->
+                observedUpdates += events
+                when (observedUpdates.size) {
+                    1 -> initialEmission.complete(events)
+                    2 -> deletionEmission.complete(events)
+                }
+            }
         }
 
-        reopenedDao.deleteById(alphaId)
-        collector.join()
+        try {
+            assertEquals(
+                listOf("Alpha", "zulu", "Zeta"),
+                withTimeout(10_000) { initialEmission.await() }.map { it.title }
+            )
 
-        assertEquals(2, observedUpdates.size)
-        assertEquals(listOf("Alpha", "zulu", "Zeta"), observedUpdates[0].map { it.title })
-        assertEquals(listOf("zulu", "Zeta"), observedUpdates[1].map { it.title })
+            reopenedDao.deleteById(alphaId)
+
+            assertEquals(
+                listOf("zulu", "Zeta"),
+                withTimeout(10_000) { deletionEmission.await() }.map { it.title }
+            )
+            assertEquals(2, observedUpdates.size)
+        } finally {
+            collector.cancel()
+            collector.join()
+        }
     }
 
     private fun openDatabase(): ChronosDatabase =
