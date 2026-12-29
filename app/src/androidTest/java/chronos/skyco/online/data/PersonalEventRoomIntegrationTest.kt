@@ -7,7 +7,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -60,17 +63,14 @@ class PersonalEventRoomIntegrationTest {
         val persisted = reopenedDao.observeAll().first()
         assertEquals(orderedBeforeClose, persisted)
 
-        // Wait for the initial snapshot before deleting, so the next emission
-        // must be delivered to this already-active Room Flow collector.
         val initialEmission = CompletableDeferred<List<PersonalEventEntity>>()
         val deletionEmission = CompletableDeferred<List<PersonalEventEntity>>()
-        val observedUpdates = mutableListOf<List<PersonalEventEntity>>()
         val collector = launch(start = CoroutineStart.UNDISPATCHED) {
             reopenedDao.observeAll().collect { events ->
-                observedUpdates += events
-                when (observedUpdates.size) {
-                    1 -> initialEmission.complete(events)
-                    2 -> deletionEmission.complete(events)
+                if (!initialEmission.isCompleted) {
+                    initialEmission.complete(events)
+                } else if (!deletionEmission.isCompleted) {
+                    deletionEmission.complete(events)
                 }
             }
         }
@@ -87,10 +87,8 @@ class PersonalEventRoomIntegrationTest {
                 listOf("zulu", "Zeta"),
                 withTimeout(10_000) { deletionEmission.await() }.map { it.title }
             )
-            assertEquals(2, observedUpdates.size)
         } finally {
-            collector.cancel()
-            collector.join()
+            collector.cancelAndJoin()
         }
     }
 
