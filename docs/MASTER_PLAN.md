@@ -524,3 +524,6 @@ Calendar policy unchanged: supported BS range remains 1975–2083; no mappings, 
 - Calendar policy unchanged: supported BS range remains 1975–2083. No calendar mappings, month lengths, festival dates or holiday records changed.
 - P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. PR #5 remains open/draft and unmerged. This branch is separate from main; no main-branch change, release, signing change, production setting or destructive operation occurred.
 - Next: locate the actual Events/Personal Events composable source, add semantic identifiers to the create/delete controls, implement a focused Compose create/delete/cancel test, then run focused instrumentation, broader regression/build, and exact-head GitHub CI. Device QA, Events localization, bookmarks, recurrence/reminders, backup/restore, widgets, accessibility/performance and signed-release acceptance remain outstanding.
+
+
+- Follow-up after opening draft PR #6: PR #6 (https://github.com/SkyCo-Online/Chronos/pull/6) is open as draft from test/personal-event-compose into feature/personal-events. Its initial head was bd077e009b608adfab6d0ca2a0684246b6c54881. GitHub returned no workflow runs for that head at the time checked; dependency resolution, compilation, and emulator instrumentation remain pending. PR #6 is test-infrastructure preparation only and is not merge-ready.
