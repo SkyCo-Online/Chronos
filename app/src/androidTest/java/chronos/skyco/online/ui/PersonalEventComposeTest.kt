@@ -9,7 +9,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.waitUntil
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodes
-import chronos.skyco.online.ChronosApp
 import org.junit.Rule
 import org.junit.Test
 import java.util.UUID
