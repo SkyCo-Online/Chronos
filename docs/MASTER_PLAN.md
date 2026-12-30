@@ -542,3 +542,16 @@ Calendar policy unchanged: supported BS range remains 1975–2083; no mappings, 
 - P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. Compose UI journey coverage is now implemented but UNVERIFIED. Physical-device QA, application restart persistence, Events localisation, bookmarks, recurrence/reminders, backup/restore, widgets, accessibility/performance and signed-release acceptance remain outstanding.
 - Calendar safeguards unchanged: supported BS range remains 1975–2083. No calendar mappings, month lengths, festivals or holiday dates were changed or inferred.
 - Next: run exact-head CI for the updated PR #6 branch; fix any Kotlin/Compose test compilation or runtime issues; inspect instrumentation results. Then add application-restart persistence coverage and proceed to Events localisation and remaining product requirements.
+
+
+## Scheduled execution 11 — 30 December 2026
+
+**Evidence refresh:** The current public SkyCo status page was checked on 30 December 2026. It still labels Chronos a published browser route and explicitly says published status is not continuous uptime monitoring. This is web-product status only; it does not establish Android release readiness.
+
+**GitHub verification:** The latest previously reported Compose implementation commit is `506094d29b8a6ef34b13dcd73bc78efc68ad374c`. GitHub's commit-specific workflow lookup returned no push or pull-request workflow runs for that SHA. PR #6 has no submitted reviews. The current PR head could not be independently established with the available connected read actions during this execution; therefore no claim is made that the latest Compose test compiled or ran.
+
+**Current gate:** P4 implementation remains CONDITIONAL PASS; P5 integration and P6 quality assurance remain HOLD. The Compose create/cancel/delete journey is implemented in the prior recorded change but remains COMPLETE — UNVERIFIED until exact-head CI and emulator evidence are available.
+
+**Next action:** Establish PR #6's current head and changed-file list, inspect the Compose test source and workflow runs for that exact SHA, then fix any compile/runtime failures. Do not merge while focused tests, fresh regression verification, exact-head CI, and required review gates are incomplete.
+
+**No application source or calendar dataset was changed in this execution.** The BS support boundary remains 1975–2083; no new mappings or holiday claims were added.
