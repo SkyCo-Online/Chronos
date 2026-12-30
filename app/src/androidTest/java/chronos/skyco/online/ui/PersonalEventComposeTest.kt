@@ -4,11 +4,10 @@ import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.waitUntil
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onAllNodes
 import org.junit.Rule
 import org.junit.Test
 import java.util.UUID
@@ -29,19 +28,19 @@ class PersonalEventComposeTest {
         composeRule.onNodeWithTag("save-personal-event").performClick()
 
         composeRule.waitUntil(timeoutMillis = 10_000) {
-            composeRule.onAllNodes(hasText(title)).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onNodeWithText(title).fetchSemanticsNodeOrNull() != null
         }
 
         composeRule.onNodeWithTag("delete-personal-event").performClick()
         composeRule.onNodeWithTag("cancel-delete-personal-event").performClick()
-        composeRule.onAllNodes(hasText(title)).onFirst().assertExists()
+        composeRule.onNodeWithText(title).assertExists()
 
         composeRule.onNodeWithTag("delete-personal-event").performClick()
         composeRule.onNodeWithTag("confirm-delete-personal-event").performClick()
 
         composeRule.waitUntil(timeoutMillis = 10_000) {
-            composeRule.onAllNodes(hasText(title)).fetchSemanticsNodes().isEmpty()
+            composeRule.onNodeWithText(title).fetchSemanticsNodeOrNull() == null
         }
-        composeRule.onAllNodes(hasText(title)).onFirst().assertDoesNotExist()
+        composeRule.onNodeWithText(title).assertDoesNotExist()
     }
 }
