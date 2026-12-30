@@ -527,3 +527,18 @@ Calendar policy unchanged: supported BS range remains 1975–2083; no mappings, 
 
 
 - Follow-up after opening draft PR #6: PR #6 (https://github.com/SkyCo-Online/Chronos/pull/6) is open as draft from test/personal-event-compose into feature/personal-events. Its initial head was bd077e009b608adfab6d0ca2a0684246b6c54881. GitHub returned no workflow runs for that head at the time checked; dependency resolution, compilation, and emulator instrumentation remain pending. PR #6 is test-infrastructure preparation only and is not merge-ready.
+
+
+## Execution update — 30 December 2026, 12:42 Brisbane
+
+- Rechecked current public SkyCo pages. The status page still lists Chronos as a published browser route and explicitly says published status is not continuous uptime monitoring; its stated last update is 20 December 2026. The FAQ describes Chronos as a browser-based tool whose calculations run locally. These are web-product facts, not Android release evidence.
+- Re-read the authoritative master plan and inspected the actual ChronosApp.kt, personal-event repository, Gradle configuration, PR #5 changed-file inventory, PR #6 changed-file inventory, and workflow runs for PR #6's initial head. PR #6's initial head had no returned push or pull-request workflow runs at inspection time.
+- Confirmed PR #6 is test-infrastructure preparation only. The Compose BOM-aligned UI test dependencies are already present in gradle/libs.versions.toml and app/build.gradle.kts; no independent Compose version is pinned.
+- Located the actual Events screen in app/src/main/java/chronos/skyco/online/ui/ChronosApp.kt. Added stable Compose test tags to the Events navigation item, personal-event title/date fields, save action, delete action, and delete confirmation/cancellation actions.
+- Added app/src/androidTest/java/chronos/skyco/online/ui/PersonalEventComposeTest.kt. The test drives the real app composable, creates a uniquely named AD personal date, waits for it to appear, cancels a deletion and verifies it remains, then confirms deletion and waits for it to disappear. It uses the existing Compose UI test dependency and does not add a new library.
+- Implementation commits on test/personal-event-compose: a90f7e23ed8449f0ce92ce6217d6e28edd4205d8 (stable semantics), 8a1163e4e0b57d99f560735476bcb534f6c86262 (Compose journey test), and 6cb8141338fbbe7615e95d9f6e5c9dcbffed452a (same-package test import correction).
+- No local Gradle execution or Android emulator is available through the connected GitHub workflow actions used in this run. Therefore the new test has not yet been compiled or executed. Focused instrumentation, broader regression/build, and exact-final-head CI remain pending; do not describe the test as passing.
+- PR #6 remains the draft vehicle for this work, based on feature/personal-events. Its head has advanced and must receive fresh workflow runs. PR #5 remains open/draft. No PR was merged, no main-branch change was made, and no signing/release/production setting was touched.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. Compose UI journey coverage is now implemented but UNVERIFIED. Physical-device QA, application restart persistence, Events localisation, bookmarks, recurrence/reminders, backup/restore, widgets, accessibility/performance and signed-release acceptance remain outstanding.
+- Calendar safeguards unchanged: supported BS range remains 1975–2083. No calendar mappings, month lengths, festivals or holiday dates were changed or inferred.
+- Next: run exact-head CI for the updated PR #6 branch; fix any Kotlin/Compose test compilation or runtime issues; inspect instrumentation results. Then add application-restart persistence coverage and proceed to Events localisation and remaining product requirements.
