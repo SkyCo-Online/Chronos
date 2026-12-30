@@ -3,6 +3,7 @@ package chronos.skyco.online.ui
 import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -28,7 +29,7 @@ class PersonalEventComposeTest {
         composeRule.onNodeWithTag("save-personal-event").performClick()
 
         composeRule.waitUntil(timeoutMillis = 10_000) {
-            composeRule.onNodeWithText(title).fetchSemanticsNodeOrNull() != null
+            composeRule.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
         }
 
         composeRule.onNodeWithTag("delete-personal-event").performClick()
@@ -39,7 +40,7 @@ class PersonalEventComposeTest {
         composeRule.onNodeWithTag("confirm-delete-personal-event").performClick()
 
         composeRule.waitUntil(timeoutMillis = 10_000) {
-            composeRule.onNodeWithText(title).fetchSemanticsNodeOrNull() == null
+            composeRule.onAllNodesWithText(title).fetchSemanticsNodes().isEmpty()
         }
         composeRule.onNodeWithText(title).assertDoesNotExist()
     }
