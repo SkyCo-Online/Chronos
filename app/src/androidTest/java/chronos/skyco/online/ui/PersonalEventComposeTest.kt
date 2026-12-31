@@ -47,4 +47,30 @@ class PersonalEventComposeTest {
         }
         composeRule.onNodeWithTag("delete-personal-event").assertDoesNotExist()
     }
+
+    @Test
+    fun savedEventRemainsAfterLeavingAndReturningToEvents() {
+        val title = "Navigation persistence ${UUID.randomUUID()}"
+
+        composeRule.setContent { ChronosApp(engine = null) }
+
+        composeRule.onNodeWithTag("tab-events").performClick()
+        composeRule.onNodeWithTag("personal-event-calendar-ad").performClick()
+        composeRule.onNodeWithTag("personal-event-title").performTextInput(title)
+        composeRule.onNodeWithTag("personal-event-date").performTextInput("2026-04-14")
+        composeRule.onNodeWithTag("save-personal-event").performClick()
+
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithTag("delete-personal-event")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+
+        composeRule.onNodeWithTag("tab-calendar").performClick()
+        composeRule.onNodeWithTag("tab-events").performClick()
+
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(title).assertExists()
+    }
 }
