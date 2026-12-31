@@ -526,6 +526,7 @@ private fun EventsScreen(
                                 label = { Text("BS date") }
                             )
                             FilterChip(
+                                modifier = Modifier.testTag("personal-event-calendar-ad"),
                                 selected = dateCalendar == PersonalEventCalendar.AD,
                                 onClick = { dateCalendar = PersonalEventCalendar.AD; dateInput = ""; eventError = null },
                                 label = { Text("AD date") }
