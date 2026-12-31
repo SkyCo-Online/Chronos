@@ -511,3 +511,16 @@ Calendar policy unchanged: supported BS range remains 1975–2083; no mappings, 
 - P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. Device QA, Compose-level create/delete/restart verification, Events localisation, bookmarks, recurrence/reminders, backup/restore, widgets, accessibility/performance and signed-release acceptance remain outstanding.
 - Calendar safeguard unchanged: supported BS range remains 1975–2083. No mappings, month lengths, festivals or holiday records were added or altered.
 - Next: add Compose-level personal-event journey coverage with stable semantics and compatible test dependencies, then run focused tests, broader regression/build and exact-head GitHub CI. Physical-device QA remains required.
+
+
+## 1 January 2027 — Android CI #170/#171 exact-head verification
+
+- Current feature head tested: `0e54463a457f56d754cd553ec281f4faa55c5c6b`.
+- Push workflow [#170](https://github.com/SkyCo-Online/Chronos/actions/runs/53035150469) and pull-request workflow [#171](https://github.com/SkyCo-Online/Chronos/actions/runs/53035153647) both completed successfully on this exact commit.
+- Both jobs completed calendar validation, JVM tests, debug APK assembly, Android emulator instrumentation, non-zero instrumentation report validation, report upload and APK upload.
+- Raw job logs independently report instrumentation totals: **3 tests, 0 failures, 0 errors, 0 skipped** for each workflow. Artifact upload succeeded in both runs.
+- The logs show repeated transient ADB exit-code-1 retries before the emulator test task eventually ran successfully. This is a residual CI reliability concern, not a failed test result.
+- This verifies the three existing instrumentation tests on the tested commit. It does not verify process-death persistence, physical-device behaviour, signed release behaviour or the complete product.
+- PR #6 remains open/draft. No review submissions or review threads were returned. Do not merge until the three required independent verification passes and repository review/branch requirements are satisfied.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. Calendar support remains BS 1975–2083; no dataset changes were made.
+- Next priority: add a focused Room-backed process-recreation/process-death persistence test, then rerun focused tests, broader regression and exact-head CI.
