@@ -47,6 +47,7 @@ jobs:
           api-level: 35
           arch: x86_64
           profile: pixel_2
+          disable-animations: false
           script: gradle --no-daemon :app:connectedDebugAndroidTest
 
       - name: Verify instrumentation report contains executed tests
