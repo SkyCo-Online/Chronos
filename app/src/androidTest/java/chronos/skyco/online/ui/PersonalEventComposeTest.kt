@@ -22,6 +22,7 @@ class PersonalEventComposeTest {
         composeRule.setContent { ChronosApp(engine = null) }
 
         composeRule.onNodeWithTag("tab-events").performClick()
+        composeRule.onNodeWithTag("personal-event-calendar-ad").performClick()
         composeRule.onNodeWithTag("personal-event-title").performTextInput(title)
         composeRule.onNodeWithTag("personal-event-date").performTextInput("2026-04-14")
         composeRule.onNodeWithTag("save-personal-event").performClick()
