@@ -18,6 +18,7 @@ class PersonalEventComposeTest {
     @Test
     fun createEvent_cancelDeletion_thenConfirmDeletion() {
         val title = "Compose journey ${UUID.randomUUID()}"
+        val deleteTag = "delete-personal-event-$title"
 
         composeRule.setContent { ChronosApp(engine = null) }
 
@@ -27,25 +28,21 @@ class PersonalEventComposeTest {
         composeRule.onNodeWithTag("personal-event-date").performTextInput("2026-04-14")
         composeRule.onNodeWithTag("save-personal-event").performClick()
 
-        // The title field itself contains the entered text before persistence.
-        // Wait for the event-row action, which only appears after the saved row renders.
         composeRule.waitUntil(timeoutMillis = 10_000) {
-            composeRule.onAllNodesWithTag("delete-personal-event")
-                .fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag(deleteTag).fetchSemanticsNodes().isNotEmpty()
         }
 
-        composeRule.onNodeWithTag("delete-personal-event").performClick()
+        composeRule.onNodeWithTag(deleteTag).performClick()
         composeRule.onNodeWithTag("cancel-delete-personal-event").performClick()
-        composeRule.onNodeWithTag("delete-personal-event").assertExists()
+        composeRule.onNodeWithTag(deleteTag).assertExists()
 
-        composeRule.onNodeWithTag("delete-personal-event").performClick()
+        composeRule.onNodeWithTag(deleteTag).performClick()
         composeRule.onNodeWithTag("confirm-delete-personal-event").performClick()
 
         composeRule.waitUntil(timeoutMillis = 10_000) {
-            composeRule.onAllNodesWithTag("delete-personal-event")
-                .fetchSemanticsNodes().isEmpty()
+            composeRule.onAllNodesWithTag(deleteTag).fetchSemanticsNodes().isEmpty()
         }
-        composeRule.onNodeWithTag("delete-personal-event").assertDoesNotExist()
+        composeRule.onNodeWithTag(deleteTag).assertDoesNotExist()
     }
 
     @Test
@@ -61,8 +58,7 @@ class PersonalEventComposeTest {
         composeRule.onNodeWithTag("save-personal-event").performClick()
 
         composeRule.waitUntil(timeoutMillis = 10_000) {
-            composeRule.onAllNodesWithTag("delete-personal-event")
-                .fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText(title).fetchSemanticsNodes().isNotEmpty()
         }
 
         composeRule.onNodeWithTag("tab-calendar").performClick()
