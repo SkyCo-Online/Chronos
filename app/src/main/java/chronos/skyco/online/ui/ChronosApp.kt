@@ -737,7 +737,7 @@ private fun PersonalEventCard(
                 Text(dateLabel, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            IconButton(modifier = Modifier.testTag("delete-personal-event"), onClick = { onDelete(event) }) {
+            IconButton(modifier = Modifier.testTag("delete-personal-event-${event.title}"), onClick = { onDelete(event) }) {
                 Icon(Icons.Default.Delete, contentDescription = "Delete event")
             }
         }
