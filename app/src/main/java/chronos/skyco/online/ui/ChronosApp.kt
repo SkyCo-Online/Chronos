@@ -54,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -108,6 +109,7 @@ fun ChronosApp(engine: CalendarEngine?, publicHolidays: List<PublicHoliday> = em
                         AppTab.SETTINGS -> Icons.Default.Settings
                     }
                     NavigationBarItem(
+                        modifier = Modifier.testTag("tab-${tab.name.lowercase()}"),
                         selected = selectedTab == tab,
                         onClick = { selectedTab = tab },
                         icon = { Icon(icon, contentDescription = tab.label) },
@@ -512,7 +514,7 @@ private fun EventsScreen(
                         OutlinedTextField(
                             value = eventTitle,
                             onValueChange = { eventTitle = it.take(80) },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().testTag("personal-event-title"),
                             singleLine = true,
                             label = { Text("Event name") },
                             placeholder = { Text("Birthday or important date") }
@@ -524,6 +526,7 @@ private fun EventsScreen(
                                 label = { Text("BS date") }
                             )
                             FilterChip(
+                                modifier = Modifier.testTag("personal-event-calendar-ad"),
                                 selected = dateCalendar == PersonalEventCalendar.AD,
                                 onClick = { dateCalendar = PersonalEventCalendar.AD; dateInput = ""; eventError = null },
                                 label = { Text("AD date") }
@@ -532,7 +535,7 @@ private fun EventsScreen(
                         OutlinedTextField(
                             value = dateInput,
                             onValueChange = { dateInput = it.take(20); eventError = null },
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().testTag("personal-event-date"),
                             singleLine = true,
                             label = {
                                 Text(if (dateCalendar == PersonalEventCalendar.BS) {
@@ -575,7 +578,7 @@ private fun EventsScreen(
                             },
                             enabled = eventTitle.isNotBlank() && !isSaving &&
                                 (dateCalendar == PersonalEventCalendar.AD || engine != null),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().testTag("save-personal-event")
                         ) { Text(if (isSaving) "Saving…" else "Save personal date") }
                         eventError?.let { message ->
                             Text(message, color = MaterialTheme.colorScheme.error,
@@ -685,7 +688,7 @@ private fun EventsScreen(
             title = { Text("Delete personal date?") },
             text = { Text("${event.title} will be removed from this device.") },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(modifier = Modifier.testTag("confirm-delete-personal-event"), onClick = {
                     eventToDelete = null
                     coroutineScope.launch {
                         try {
@@ -699,7 +702,7 @@ private fun EventsScreen(
                 }) { Text("Delete") }
             },
             dismissButton = {
-                TextButton(onClick = { eventToDelete = null }) { Text("Cancel") }
+                TextButton(modifier = Modifier.testTag("cancel-delete-personal-event"), onClick = { eventToDelete = null }) { Text("Cancel") }
             }
         )
     }
@@ -734,7 +737,7 @@ private fun PersonalEventCard(
                 Text(dateLabel, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            IconButton(onClick = { onDelete(event) }) {
+            IconButton(modifier = Modifier.testTag("delete-personal-event-${event.title}"), onClick = { onDelete(event) }) {
                 Icon(Icons.Default.Delete, contentDescription = "Delete event")
             }
         }

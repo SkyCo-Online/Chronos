@@ -2,9 +2,9 @@ name: Android CI
 
 on:
   push:
-    branches: [main, feature/holiday-date-validation, feature/personal-events]
+    branches: [main, feature/holiday-date-validation, feature/personal-events, test/personal-event-compose]
   pull_request:
-    branches: [main, feature/calendar-date-selection, feature/holiday-date-validation]
+    branches: [main, feature/calendar-date-selection, feature/holiday-date-validation, feature/personal-events]
   workflow_dispatch:
 
 permissions:
@@ -47,9 +47,47 @@ jobs:
           api-level: 35
           arch: x86_64
           profile: pixel_2
+          disable-animations: false
           script: gradle --no-daemon :app:connectedDebugAndroidTest
 
+      - name: Verify instrumentation report contains executed tests
+        if: always()
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import sys
+          import xml.etree.ElementTree as ET
+
+          report_dir = Path("app/build/outputs/androidTest-results/connected/debug")
+          reports = sorted(report_dir.rglob("*.xml")) if report_dir.exists() else []
+          if not reports:
+              sys.exit("No Android instrumentation XML reports were generated.")
+
+          totals = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
+          for report in reports:
+              root = ET.parse(report).getroot()
+              for key in totals:
+                  totals[key] += int(root.attrib.get(key, "0"))
+
+          print("Instrumentation totals:", totals)
+          if totals["tests"] < 1:
+              sys.exit("Instrumentation task completed without executing any tests.")
+          if totals["failures"] or totals["errors"]:
+              sys.exit("Android instrumentation reports contain failures or errors.")
+          PY
+
+      - name: Upload Android instrumentation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chronos-android-test-reports
+          path: |
+            app/build/reports/androidTests/connected/debug
+            app/build/outputs/androidTest-results/connected
+          if-no-files-found: warn
+
       - name: Upload debug APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: chronos-debug-apk
