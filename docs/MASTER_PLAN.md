@@ -561,3 +561,14 @@ Calendar policy unchanged: supported BS range remains 1975–2083; no mappings, 
 - Next implementation priority: inspect the launcher Activity and app composition lifecycle, then add an instrumentation test that recreates the Activity and validates persisted data through the production storage path. Keep Activity recreation and OS process-death evidence distinct.
 - P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. Calendar range remains BS 1975–2083; no calendar data was changed.
 - PR #5 remains draft. No merge or release was attempted. Exact-head CI is green, but the three distinct merge verification passes, required reviews and branch-protection conditions have not been established.
+
+
+## 2 January 2027 — Activity recreation persistence test increment
+
+- Created branch `test/activity-recreation-persistence` from the current `feature/personal-events` head `42fd68109016e334dd925ec39010b403d2356bfa`; main was not modified.
+- Added `app/src/androidTest/java/chronos/skyco/online/data/PersonalEventActivityRecreationTest.kt`. The test writes a fixed leap-day personal event through the production `ChronosDatabase.getInstance(...)` and `PersonalEventRepository`, launches `MainActivity`, recreates the Activity with `ActivityScenario.recreate()`, then verifies the event and exact epoch-day date remain available. It cleans up its fixture in a finally block and removes a stale fixture before starting.
+- This is an Activity recreation test within the same application process. It does not claim force-stop, OS process-death, reboot or cold-process recovery; those remain separate acceptance criteria.
+- Implementation commit: `fb60eca3cd50c2c5dc85e640abc6272bc36a5f30`. The test has not yet run; focused instrumentation, broader regression and GitHub CI evidence are pending.
+- Existing Room close/reopen and leap-day tests remain in place. No calendar dataset, month lengths, holiday records, signing credentials or release settings changed. Supported BS range remains 1975–2083.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. PR #5 remains open/draft and is not the vehicle for this separate Activity lifecycle test; a dedicated draft PR targets `feature/personal-events`.
+- Next: obtain successful Android instrumentation on this test branch, inspect its XML report and resolve any test-harness issues; then run a fresh broader regression/build and exact-head PR CI. Physical-device QA and genuine OS process-death testing remain outstanding.
