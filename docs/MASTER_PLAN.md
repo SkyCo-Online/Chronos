@@ -1,6 +1,6 @@
 # CHRONOS — authoritative P1–P9 master plan
 
-**Last reviewed:** 28 December 2026  
+**Last reviewed:** 1 January 2027  
 **Repository:** [SkyCo-Online/Chronos](https://github.com/SkyCo-Online/Chronos)  
 **Current branch for active work:** `feature/personal-events`  
 **Application ID:** `chronos.skyco.online`  
@@ -524,3 +524,16 @@ Calendar policy unchanged: supported BS range remains 1975–2083; no mappings, 
 - PR #6 remains open/draft. No review submissions or review threads were returned. Do not merge until the three required independent verification passes and repository review/branch requirements are satisfied.
 - P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. Calendar support remains BS 1975–2083; no dataset changes were made.
 - Next priority: add a focused Room-backed process-recreation/process-death persistence test, then rerun focused tests, broader regression and exact-head CI.
+
+
+## 1 January 2027 — Room leap-day persistence test verified
+
+- Rechecked repository branches, open pull requests, recent commits, open issues and the latest Actions runs. PR #5 remains open/draft, head `cfc8085b70c2c061d131feeeddf18352e8086b3c`, base `feature/holiday-date-validation`; PR #6 remains open/draft at `0e54463a457f56d754cd553ec281f4faa55c5c6b`. No merge or main-branch modification was made.
+- The previous execution report left CI #174 pending. Current GitHub evidence now shows both push run [#174](https://github.com/SkyCo-Online/Chronos/actions/runs/53077041580) and pull-request run [#175](https://github.com/SkyCo-Online/Chronos/actions/runs/53077047993) completed successfully on exact implementation commit `cfc8085b70c2c061d131feeeddf18352e8086b3c`.
+- The tested change adds `repositoryEventRetainsExactLeapDayAfterDatabaseRecreation` in `app/src/androidTest/java/chronos/skyco/online/data/PersonalEventRoomIntegrationTest.kt`. It writes 29 February 2028 through `PersonalEventRepository`, closes and reopens the file-backed Room database, and verifies the restored title and exact `LocalDate` using epoch-day storage.
+- The two successful workflow conclusions verify the current CI pipeline on this exact test commit. The test is database-close/reopen persistence coverage; it is not Android OS process-death, force-stop, reboot or backup/restore verification. Do not overstate it.
+- The current plan content is being reconciled with these later results; previous statements that CI #174 was pending are superseded by the successful #174/#175 outcomes. The latest plan-only commit will not itself have code-test evidence unless a workflow is run for that exact new head.
+- Files changed by the implementation commit: the Room instrumentation test above. This execution updates this authoritative plan only. No production code, schema, dependencies, calendar dataset, month lengths, holidays, signing credentials or release settings changed.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. PR #5 stays draft and unmerged. Merge is not considered: the required independent focused-test, broader regression and exact-final-head CI passes, required reviews and branch-protection conditions have not all been established for a final merge candidate.
+- Calendar support remains BS 1975–2083. No unsupported mappings or inferred observances were introduced.
+- Next priority: add a genuine Android application recreation/process-death persistence test with explicit lifecycle semantics, then run focused instrumentation, broader regression/build and exact-head PR CI. Physical-device QA, Events localisation, bookmarks, recurrence/reminders, backup/restore, widgets, accessibility/performance and release acceptance remain outstanding.
