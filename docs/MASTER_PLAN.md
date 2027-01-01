@@ -549,3 +549,15 @@ Calendar policy unchanged: supported BS range remains 1975–2083; no mappings, 
 - No source file, dependency, schema, calendar data, month lengths, holiday records, signing credentials or production settings were changed in this cycle. Main remains untouched. The existing PR #5 remains the active draft according to the preceding repository record; merge was not considered because the three independent merge verification passes and required review/branch controls have not been established for a final candidate.
 - P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. Calendar support remains BS 1975–2083. Physical-device QA, actual OS process-death recovery, Events localisation, bookmarks, recurrence/reminders, backup/restore, widgets, accessibility/performance and signed-release acceptance remain outstanding.
 - Next: inspect the app's actual Activity/navigation lifecycle and add an app-level recreation test that proves a personal event is restored through the production repository after Activity recreation, then separately determine whether reliable force-stop/relaunch coverage is available in the current instrumentation environment. Run focused tests, broader regression/build and exact-head PR CI after implementation.
+
+
+## Scheduled execution update — 1 January 2027, 9:43 PM Brisbane
+
+- Inspected the current `feature/personal-events` branch, PR #5, recent commits and the authoritative plan.
+- PR #5 remains open and draft, based on `feature/holiday-date-validation`; current head before this plan update: `292d6e8e2113d183f9a957c5c43d23b1b10eb8b6`.
+- Confirmed successful Android CI on that exact head: push run #53114595234 and pull-request run #53114600203 both completed with conclusion `success`.
+- Existing Room coverage includes ordering, file-backed database close/reopen, Flow invalidation, and repository-level leap-day preservation. This is not Android OS process-death/force-stop evidence.
+- No application code was changed in this cycle: the app-level lifecycle test seam needs inspection of the launcher Activity and test harness before a safe test can be authored; adding a speculative lifecycle test risks asserting the wrong contract.
+- Next implementation priority: inspect the launcher Activity and app composition lifecycle, then add an instrumentation test that recreates the Activity and validates persisted data through the production storage path. Keep Activity recreation and OS process-death evidence distinct.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. Calendar range remains BS 1975–2083; no calendar data was changed.
+- PR #5 remains draft. No merge or release was attempted. Exact-head CI is green, but the three distinct merge verification passes, required reviews and branch-protection conditions have not been established.
