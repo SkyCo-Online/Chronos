@@ -2,9 +2,9 @@ name: Android CI
 
 on:
   push:
-    branches: [main, feature/holiday-date-validation, feature/personal-events]
+    branches: [main, feature/holiday-date-validation, feature/personal-events, fix/emulator-input-service-readiness]
   pull_request:
-    branches: [main, feature/calendar-date-selection, feature/holiday-date-validation, feature/personal-events]
+    branches: [main, feature/calendar-date-selection, feature/holiday-date-validation, feature/personal-events, test/activity-recreation-persistence]
   workflow_dispatch:
 
 permissions:
@@ -31,7 +31,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: "platform-tools platforms;android-37.0 build-tools;36.0.0"
+          packages: "platform-tools emulator platforms;android-37.0 build-tools;36.0.0 system-images;android-35;google_apis;x86_64"
 
       - name: Validate bundled calendar data
         run: python tools/validate_calendar_csv.py
@@ -40,14 +40,57 @@ jobs:
         run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
 
       - name: Run Room instrumentation tests on emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
-        with:
-          api-level: 35
-          arch: x86_64
-          profile: pixel_2
-          script: gradle --no-daemon :app:connectedDebugAndroidTest
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          sdkmanager --install "system-images;android-35;google_apis;x86_64"
+          printf 'no\n' | avdmanager create avd --force --name chronos-ci --package "system-images;android-35;google_apis;x86_64" --device "pixel_2"
+
+          emulator -avd chronos-ci -port 5554 -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim &
+          emulator_pid=$!
+          serial="emulator-5554"
+          cleanup() {
+            adb -s "$serial" emu kill >/dev/null 2>&1 || true
+            wait "$emulator_pid" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          adb start-server
+          adb -s "$serial" wait-for-device
+
+          echo "Waiting for Android framework boot completion..."
+          boot_ready=false
+          for attempt in $(seq 1 300); do
+            if [ "$(adb -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
+              boot_ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$boot_ready" != true ]; then
+            echo "Emulator did not finish booting within 600 seconds."
+            adb devices -l
+            exit 1
+          fi
+
+          echo "Waiting for Android input service registration..."
+          input_ready=false
+          for attempt in $(seq 1 90); do
+            if adb -s "$serial" shell service check input 2>&1 | grep -q "Service input: found"; then
+              input_ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [ "$input_ready" != true ]; then
+            echo "Android input service did not become available within 180 seconds."
+            adb -s "$serial" shell service list || true
+            exit 1
+          fi
+
+          adb -s "$serial" shell input keyevent 82
+          gradle --no-daemon :app:connectedDebugAndroidTest
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
