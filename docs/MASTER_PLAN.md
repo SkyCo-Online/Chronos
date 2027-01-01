@@ -572,3 +572,11 @@ Calendar policy unchanged: supported BS range remains 1975–2083; no mappings, 
 - Existing Room close/reopen and leap-day tests remain in place. No calendar dataset, month lengths, holiday records, signing credentials or release settings changed. Supported BS range remains 1975–2083.
 - P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. PR #5 remains open/draft and is not the vehicle for this separate Activity lifecycle test; a dedicated draft PR targets `feature/personal-events`.
 - Next: obtain successful Android instrumentation on this test branch, inspect its XML report and resolve any test-harness issues; then run a fresh broader regression/build and exact-head PR CI. Physical-device QA and genuine OS process-death testing remain outstanding.
+
+
+### Follow-up — PR CI trigger correction
+
+- Inspection of `.github/workflows/android-ci.yml` found that the `pull_request.branches` filter omitted `feature/personal-events`, even though PR #7 targets that branch. This prevented the new PR from receiving the Android workflow.
+- Added `feature/personal-events` to the pull-request base-branch allowlist in commit `bd1e7b9da628b3506f5954308ae14483a4eb0e11`. Push and instrumentation steps remain enabled; no test was skipped.
+- PR #7 now contains the Activity recreation test and the CI trigger correction. A workflow run for the latest head has not yet been returned; test execution remains unverified.
+- Next: confirm the PR-triggered workflow starts and completes, inspect its instrumentation XML and fix any compile/runtime/test failures. The Activity test remains same-process recreation coverage only; OS process-death recovery is still outstanding.
