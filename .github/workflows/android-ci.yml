@@ -2,9 +2,9 @@ name: Android CI
 
 on:
   push:
-    branches: [main, feature/holiday-date-validation]
+    branches: [main, feature/holiday-date-validation, feature/personal-events]
   pull_request:
-    branches: [main, feature/calendar-date-selection]
+    branches: [main, feature/calendar-date-selection, feature/holiday-date-validation]
   workflow_dispatch:
 
 permissions:
@@ -38,6 +38,16 @@ jobs:
 
       - name: Run unit tests and assemble debug APK
         run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+
+      - name: Run Room instrumentation tests on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          script: gradle --no-daemon :app:connectedDebugAndroidTest
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

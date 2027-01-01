@@ -3,6 +3,7 @@ package chronos.skyco.online.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,12 +21,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -39,27 +42,38 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import chronos.skyco.online.core.calendar.CalendarEngine
 import chronos.skyco.online.core.calendar.BsDate
 import chronos.skyco.online.core.calendar.DateMapping
+import chronos.skyco.online.data.ChronosDatabase
+import chronos.skyco.online.data.PersonalEventCalendar
+import chronos.skyco.online.data.PersonalEventEntity
+import chronos.skyco.online.data.PersonalEventRepository
 import chronos.skyco.online.data.PublicHoliday
 import chronos.skyco.online.data.PublicHolidayCoverage
 import chronos.skyco.online.data.PublicHolidayDateStatus
+import chronos.skyco.online.data.parsePersonalEventDate
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
 private enum class AppTab(val label: String) {
     HOME("Home"), CALENDAR("Calendar"), CONVERT("Convert"), EVENTS("Events"), SETTINGS("Settings")
@@ -75,6 +89,10 @@ private val weekDays = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 
 @Composable
 fun ChronosApp(engine: CalendarEngine?, publicHolidays: List<PublicHoliday> = emptyList()) {
+    val appContext = LocalContext.current.applicationContext
+    val personalEventsRepository = remember(appContext) {
+        PersonalEventRepository(ChronosDatabase.getInstance(appContext).personalEventDao())
+    }
     var selectedTab by remember { mutableStateOf(AppTab.HOME) }
 
     Scaffold(
@@ -104,7 +122,7 @@ fun ChronosApp(engine: CalendarEngine?, publicHolidays: List<PublicHoliday> = em
                 AppTab.HOME -> HomeScreen(engine)
                 AppTab.CALENDAR -> CalendarScreen(engine)
                 AppTab.CONVERT -> ConverterScreen(engine)
-                AppTab.EVENTS -> EventsScreen(publicHolidays, calendarDataAvailable = engine != null)
+                AppTab.EVENTS -> EventsScreen(publicHolidays, engine, personalEventsRepository)
                 AppTab.SETTINGS -> PlaceholderScreen(
                     "Settings",
                     "Language, appearance, privacy and local backup controls will be added in a later milestone."
@@ -457,57 +475,168 @@ private fun ConverterScreen(engine: CalendarEngine?) {
 
 
 @Composable
-private fun EventsScreen(publicHolidays: List<PublicHoliday>, calendarDataAvailable: Boolean) {
-    Column(
-        Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Text(
-            "Government & public holidays",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            "2083 BS · Nepal Ministry of Home Affairs",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
-        Text(
-            "This notice applies to government offices and public entities. Some holidays are limited by location or eligibility; Saturdays are not listed.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        if (!calendarDataAvailable) {
-            Text(
-                "Calendar conversion data is unavailable; the published date references are still shown below.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error
-            )
-        }
-        if (publicHolidays.isEmpty()) {
-            Text(
-                "The bundled public-holiday catalogue could not be loaded.",
-                style = MaterialTheme.typography.bodyMedium
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(publicHolidays, key = { it.id }) { holiday ->
+private fun EventsScreen(
+    publicHolidays: List<PublicHoliday>,
+    engine: CalendarEngine?,
+    personalEventsRepository: PersonalEventRepository
+) {
+    val eventsFlow = remember(personalEventsRepository) { personalEventsRepository.observeAll() }
+    val personalEvents by eventsFlow.collectAsState(initial = emptyList())
+    val coroutineScope = rememberCoroutineScope()
+    var eventTitle by remember { mutableStateOf("") }
+    var dateInput by remember { mutableStateOf("") }
+    var dateCalendar by remember { mutableStateOf(PersonalEventCalendar.BS) }
+    var eventError by remember { mutableStateOf<String?>(null) }
+    var isSaving by remember { mutableStateOf(false) }
+    var eventToDelete by remember { mutableStateOf<PersonalEventEntity?>(null) }
+
+    Column(Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            item(key = "personal-events-title") {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Personal dates", style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold)
+                    Text("Saved on this device and available offline.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            item(key = "personal-events-form") {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedTextField(
+                            value = eventTitle,
+                            onValueChange = { eventTitle = it.take(80) },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("Event name") },
+                            placeholder = { Text("Birthday or important date") }
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(
+                                selected = dateCalendar == PersonalEventCalendar.BS,
+                                onClick = { dateCalendar = PersonalEventCalendar.BS; dateInput = ""; eventError = null },
+                                label = { Text("BS date") }
+                            )
+                            FilterChip(
+                                selected = dateCalendar == PersonalEventCalendar.AD,
+                                onClick = { dateCalendar = PersonalEventCalendar.AD; dateInput = ""; eventError = null },
+                                label = { Text("AD date") }
+                            )
+                        }
+                        OutlinedTextField(
+                            value = dateInput,
+                            onValueChange = { dateInput = it.take(20); eventError = null },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = {
+                                Text(if (dateCalendar == PersonalEventCalendar.BS) {
+                                    "Bikram Sambat date (YYYY-MM-DD)"
+                                } else {
+                                    "Gregorian date (YYYY-MM-DD)"
+                                })
+                            },
+                            placeholder = {
+                                Text(if (dateCalendar == PersonalEventCalendar.BS) "2083-01-01" else "2026-04-14")
+                            },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii)
+                        )
+                        Button(
+                            onClick = {
+                                val parsedDate = runCatching {
+                                    parsePersonalEventDate(dateInput, dateCalendar, engine)
+                                }
+                                val date = parsedDate.getOrNull()
+                                if (date == null) {
+                                    eventError = parsedDate.exceptionOrNull()?.message ?: "Enter a valid date."
+                                } else {
+                                    val titleToSave = eventTitle.trim()
+                                    coroutineScope.launch {
+                                        isSaving = true
+                                        eventError = null
+                                        try {
+                                            personalEventsRepository.add(titleToSave, date)
+                                            eventTitle = ""
+                                            dateInput = ""
+                                        } catch (cancelled: CancellationException) {
+                                            throw cancelled
+                                        } catch (_: Exception) {
+                                            eventError = "Could not save this personal date."
+                                        } finally {
+                                            isSaving = false
+                                        }
+                                    }
+                                }
+                            },
+                            enabled = eventTitle.isNotBlank() && !isSaving &&
+                                (dateCalendar == PersonalEventCalendar.AD || engine != null),
+                            modifier = Modifier.fillMaxWidth()
+                        ) { Text(if (isSaving) "Saving…" else "Save personal date") }
+                        eventError?.let { message ->
+                            Text(message, color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+            item(key = "personal-events-list-title") {
+                Text("Your saved dates", style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold)
+            }
+            if (personalEvents.isEmpty()) {
+                item(key = "personal-events-empty") {
+                    Text("No personal dates saved yet.", style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            } else {
+                items(personalEvents, key = { "personal-${it.id}" }) { event ->
+                    PersonalEventCard(event, engine) { eventToDelete = it }
+                }
+            }
+            item(key = "official-holidays-title") {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Government & public holidays",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold)
+                    Text("2083 BS · Nepal Ministry of Home Affairs",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        "This notice applies to government offices and public entities. Some holidays are limited by location or eligibility; Saturdays are not listed.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            if (engine == null) {
+                item(key = "official-holidays-calendar-unavailable") {
+                    Text(
+                        "Calendar conversion data is unavailable; the published date references are still shown below.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+            if (publicHolidays.isEmpty()) {
+                item(key = "official-holidays-empty") {
+                    Text("The bundled public-holiday catalogue could not be loaded.",
+                        style = MaterialTheme.typography.bodyMedium)
+                }
+            } else {
+                items(publicHolidays, key = { "holiday-${it.id}" }) { holiday ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
-                        Column(
-                            Modifier.fillMaxWidth().padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            Text(
-                                holiday.name,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
+                        Column(Modifier.fillMaxWidth().padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(holiday.name, style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold)
                             val dateLabel = when (holiday.dateStatus) {
                                 PublicHolidayDateStatus.TO_BE_ANNOUNCED ->
                                     "Date to be announced by the Government"
@@ -516,49 +645,99 @@ private fun EventsScreen(publicHolidays: List<PublicHoliday>, calendarDataAvaila
                                     val bsEnd = requireNotNull(holiday.bsEnd)
                                     val adStart = requireNotNull(holiday.adStart)
                                     val adEnd = requireNotNull(holiday.adEnd)
-                                    val bsLabel = if (bsStart == bsEnd) {
-                                        formatBsDate(bsStart)
-                                    } else {
-                                        "${formatBsDate(bsStart)} – ${formatBsDate(bsEnd)}"
-                                    }
-                                    val adLabel = if (adStart == adEnd) {
-                                        formatAdDate(adStart)
-                                    } else {
-                                        "${formatAdDate(adStart)} – ${formatAdDate(adEnd)}"
-                                    }
-                                    "$bsLabel · $adLabel"
+                                    val bsLabel = if (bsStart == bsEnd) formatBsDate(bsStart)
+                                        else "${formatBsDate(bsStart)} – ${formatBsDate(bsEnd)}"
+                                    val adLabel = if (adStart == adEnd) formatAdDate(adStart)
+                                        else "${formatAdDate(adStart)} – ${formatAdDate(adEnd)}"
+                                    "${bsLabel} · ${adLabel}"
                                 }
                             }
-                            Text(
-                                dateLabel,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.primary
-                            )
+                            Text(dateLabel, style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary)
                             val coverageLabel = when (holiday.coverage) {
                                 PublicHolidayCoverage.NATIONAL -> "Nationwide"
                                 PublicHolidayCoverage.REGIONAL -> "Regional"
                                 PublicHolidayCoverage.LIMITED -> "Limited audience or location"
                             }
-                            Text(
-                                "$coverageLabel · ${holiday.remark}",
+                            Text("${coverageLabel} · ${holiday.remark}",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                "Source: ${holiday.sourceId}",
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Source: ${holiday.sourceId}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
             }
+            item(key = "official-holidays-sources") {
+                Text(
+                    "Source IDs identify the original federal notice and later government, provincial or published calendar updates.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
-        Text(
-            "Source IDs identify the original federal notice and later government, provincial or published calendar updates.",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    eventToDelete?.let { event ->
+        AlertDialog(
+            onDismissRequest = { eventToDelete = null },
+            title = { Text("Delete personal date?") },
+            text = { Text("${event.title} will be removed from this device.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    eventToDelete = null
+                    coroutineScope.launch {
+                        try {
+                            personalEventsRepository.delete(event.id)
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            eventError = "Could not delete this personal date."
+                        }
+                    }
+                }) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { eventToDelete = null }) { Text("Cancel") }
+            }
         )
+    }
+}
+
+@Composable
+private fun PersonalEventCard(
+    event: PersonalEventEntity,
+    engine: CalendarEngine?,
+    onDelete: (PersonalEventEntity) -> Unit
+) {
+    val adDate = remember(event.dateEpochDay) { LocalDate.ofEpochDay(event.dateEpochDay) }
+    val bsDate = remember(engine, adDate) {
+        runCatching { engine?.toBs(adDate)?.bsDate }.getOrNull()
+    }
+    val dateLabel = bsDate?.let { "${formatBsDate(it)} · ${formatAdDate(adDate)}" }
+        ?: "AD ${formatAdDate(adDate)} · BS date unavailable"
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(Modifier.weight(1f).padding(vertical = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(event.title, style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold)
+                Text(dateLabel, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton(onClick = { onDelete(event) }) {
+                Icon(Icons.Default.Delete, contentDescription = "Delete event")
+            }
+        }
     }
 }
 

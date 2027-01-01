@@ -1,8 +1,8 @@
 # CHRONOS — authoritative P1–P9 master plan
 
-**Last reviewed:** 28 December 2026  
+**Last reviewed:** 1 January 2027  
 **Repository:** [SkyCo-Online/Chronos](https://github.com/SkyCo-Online/Chronos)  
-**Current branch for active work:** `feature/nepali-localization`  
+**Current branch for active work:** `feature/personal-events`  
 **Application ID:** `chronos.skyco.online`  
 **Project owner:** SkyCo
 
@@ -29,8 +29,8 @@ CHRONOS is an independent Android Bikram Sambat and Gregorian calendar/date-util
 | Calendar engine | Rejects unsupported dates; validates year sequence, anchor continuity, month counts, day lengths and evidence values | IMPLEMENTED; broader validation required |
 | Events and public holidays | Offline Events screen and 2083 source-labelled public-holiday snapshot (39 rows) | PARTIAL — federal notice, later date announcements and two provincial additions; wider festival and multi-year coverage pending |
 | Age/date-difference calculators | AD/BS age and date-difference tools implemented on open draft PR #3 | IMPLEMENTED ON PR #3; CI VERIFIED; DEVICE QA PENDING |
-| Personal events/bookmarks | No local user-data implementation found | NOT STARTED |
-| Database/preferences | No Room or DataStore implementation found in inspected source tree | NOT STARTED |
+| Personal events/bookmarks | Room-backed create/view/delete for one-time personal dates on draft PR #5; bookmarks, recurrence and backup/restore remain pending | IN PROGRESS — EXACT-HEAD CI RUNS #72/#73 PASSED; DEVICE QA PENDING |
+| Database/preferences | Room local personal-event database on draft PR #5; settings DataStore remains on draft PR #4 | ROOM BUILD AND UNIT CI VERIFIED ON PR #5; DEVICE QA PENDING |
 | Home-screen widgets | No Glance widget implementation found in inspected source tree | NOT STARTED |
 | Localisation | Persistent English/Nepali language setting, localized current screens/calendar labels/numerals on draft PR #4; Events screen remains on PR #1 | IN PROGRESS — EXACT-HEAD CI VERIFIED; DEVICE QA PENDING |
 | Themes | Initial Compose theme exists; full Light/Dark/AMOLED selection not implemented | PARTIAL |
@@ -214,7 +214,7 @@ Required work:
 | P1 | Source and implement official/expected festival and holiday records | Required for Events and Home summaries | IN PROGRESS — 2083 federal notice plus later announcements and province gazettes bundled; 39 records (37 dated, 2 pending); wider festival and annual coverage remains pending |
 | P1 | Add age and date-difference calculators | Required date utilities using the existing engine | IMPLEMENTED ON OPEN DRAFT PR #3 — EXACT-HEAD CI VERIFIED; DEVICE QA PENDING |
 | P1 | Add Nepali/English localisation and numerals | Required core experience | IN PROGRESS — DRAFT PR #4 EXACT-HEAD CI VERIFIED; EVENT SCREEN AND DEVICE QA PENDING |
-| P1 | Add local persistence, personal dates, bookmarks and backup/restore | Required offline user-owned data | NOT STARTED |
+| P1 | Add local persistence, personal dates, bookmarks and backup/restore | Required for offline user-owned data | IN PROGRESS — PR #5 adds one-time personal dates; bookmarks and backup/restore remain pending |
 | P1 | Add the four Android widgets and refresh/restart tests | Major product requirement | NOT STARTED |
 | P2 | Device QA, accessibility/performance review and signed release | Required to move from buildable source to a verified APK | NOT STARTED |
 
@@ -315,3 +315,249 @@ CHRONOS is not release-ready until all mandatory criteria below have evidence:
 - The README limits its claim to the current screens. The Events screen is still on separate draft PR #1 and is not yet localized.
 - PR #4 is stacked on draft PR #3; all four current project PRs remain open and unmerged. Device/emulator language-switch and persistence QA remains outstanding.
 - Next localization action after PR #1 integration: localize the source-labelled Events screen and verify language switching/persistence on device. Remaining release work includes personal dates/storage, widgets, full functional/device QA and a signed release APK.
+
+## Execution update — personal dates
+
+- A new `feature/personal-events` branch is stacked on PR #2. It adds offline Room storage for one-time personal dates, supports validated BS and Gregorian entry, lists saved dates with both calendar representations where the bundled engine supports them, and includes confirmed deletion.
+- The data model stores dates as timezone-independent Gregorian epoch days. BS entry is converted through the bundled calendar engine; Gregorian dates outside the supported BS table remain saveable and are shown with their Gregorian date only.
+- CI is associated with PR #5; device QA remains outstanding. Recurrence, reminders, bookmarks, backup/restore and broader event browsing remain unfinished.
+
+
+## Verification follow-up — personal dates
+
+- Personal-event code commit `4133e7d6aabce705e69d2e68d7bdc822cbf9a105` passed Android CI push run #72 and pull-request run #73. Both validated the bundled CSV, ran JVM unit tests, assembled the debug APK and uploaded the artifact.
+- CI first exposed the AGP 9.5/KSP generated-source registration conflict; the branch records the documented compatibility setting in `gradle.properties`. The next compile pass found a duplicate Compose annotation, which was removed before the successful runs.
+- The KSP compatibility setting is a toolchain workaround to revisit when KSP uses the built-in Kotlin Android source-set API. Persistence-after-restart and other device QA remain unverified.
+
+## 2026-12-28 18:44 Brisbane — scheduled execution 6
+
+- Repository state rechecked: main remains `c2f84275a6ed4758588310043b587474985c96f3`; active personal-events branch was `ad0b11d3bde2b70f5cb6ef3439e75274e023bb40` before this run.
+- Draft PR #5 (`feature/personal-events` → `feature/holiday-date-validation`) is open, stacked, and has no submitted reviews. Its exact prior head passed Android CI run #74; this validates that head only.
+- Added two focused parser regression tests: impossible Gregorian leap-day rejection and rejection of BS 2084 outside the bundled supported range. The calendar dataset remains unchanged at BS 1975–2083.
+- Test change commit: `8d6815a0659de95ba6c9ad2cbe4c81927d2b0cf3`. This new head resets exact-head CI verification; no test/build/CI result is claimed for it yet.
+- Device QA for Room persistence across process restart and personal-date create/delete remains pending.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. No PR merge or release was attempted.
+- Next: run focused parser tests and the full Android CI on the new exact head; then inspect Room migration/schema and Events-screen localisation integration before expanding personal-date behaviour.
+
+## Execution record — 28 December 2026, 21:38 Brisbane
+
+- Inspected the active feature/personal-events branch, authoritative roadmap, five open draft PRs, branch list, and personal-events exact-head CI.
+- PR #5 head at inspection: 1f3488206ecaa8707880e7dbc23e6f4432352ebb; GitHub Actions run #81 completed successfully for that exact commit (pull_request event).
+- Added two focused parser regression tests in PersonalEventDateParserTest.kt: surrounding whitespace is trimmed for Gregorian input, and a BS day of 33 is rejected by the bundled CalendarEngine. No production parser behavior or calendar data changed.
+- Test commit: cf83ba230d9135d8e98bb573f89344637a9acba2 on feature/personal-events.
+- The new test commit has not yet been independently executed; exact-head CI is required. Run #81 predates this new commit and does not verify it.
+- PR #5 remains open and draft, stacked on PR #2. PRs #1–#5 remain open drafts; no merges or releases were performed.
+- Calendar range remains BS 1975–2083. No new mappings, month lengths, or holiday dates were added.
+- Next: inspect exact-head CI for the new test commit, then complete focused and broader tests. Device QA for personal-date create/delete/restart and language switching remains outstanding.
+
+## Execution record — 29 December 2026, 00:46 Brisbane
+
+- Rechecked repository metadata, all six branches, all five open pull requests, open issues, the active personal-events PR and recent Actions history. No open issues were returned. PRs #1–#5 remain open drafts; PR #5 is stacked on PR #2 and has no submitted reviews.
+- Corrected the previous execution's CI status: Android CI run #85 completed successfully for exact personal-events head `a4f36e01478f633dde7dcc91a0add51295c31a78`. Earlier runs #82–#84 are not substituted for this exact-head result.
+- Inspected the Room repository and found its title constraints (trim, non-empty, maximum 80 characters) and deletion delegation lacked direct repository unit tests.
+- Added `app/src/test/java/chronos/skyco/online/data/PersonalEventRepositoryTest.kt` with five tests: trimmed title + epoch-day storage, blank-title rejection without DAO write, over-limit rejection without DAO write, exact-limit acceptance, and deletion by stable ID. The tests use a recording DAO; they do not claim to test Room disk persistence or process restart.
+- Test commit: `afa8ef0bbec53b10dc81a882057e6e7a34a0b76c` on `feature/personal-events`. This new commit requires fresh focused and full CI; no local Gradle execution or CI success is claimed yet.
+- Updated the current execution record after the implementation commit. Calendar data and supported range remain unchanged at BS 1975–2083.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. PR #5 remains draft and unmerged. Device QA (Room persistence across restart, create/delete, language switching) remains outstanding.
+- Next: inspect the new CI run, fix any compile/test failures, then add an Android Room instrumentation test or an appropriate in-memory database test before claiming persistence behavior is verified.
+
+
+## Execution record — 29 December 2026, 03:42 Brisbane
+
+- Rechecked repository metadata, active personal-events branch, authoritative master plan, PR #5 changed-file list and exact recent CI evidence. PR #5 remains open/draft and stacked on PR #2; no merge or release was attempted.
+- Corrected prior run reporting using connected GitHub Actions evidence: Android CI push run #87 passed for implementation commit `afa8ef0bbec53b10dc81a882057e6e7a34a0b76c`; Android CI push run #88 passed for the documentation commit `d13e087ca304db0d789a21ddc21996bfb05af37b`. Both completed CSV validation, JVM unit tests, debug APK assembly and artifact upload.
+- Inspected Room DAO and repository. The DAO exposes a Flow ordered by date, title and stable ID; the repository returns that Flow directly. Existing repository tests used an empty Flow and did not assert that UI subscribers receive subsequent DAO updates.
+- Added a sixth repository test, `exposesLivePersonalEventUpdatesFromDao`, using a MutableStateFlow-backed recording DAO. It verifies that a subscriber sees the initial empty list and subsequently sees a published event list through the repository Flow. No production code, schema, calendar mapping or dependency changed.
+- Test commit: `53142a882192c40ea0ca748149df4c9951d741ce` on `feature/personal-events`. This commit resets exact-head verification; no result is claimed until a new CI run completes.
+- Supported calendar range remains BS 1975–2083. No new annual mappings, month lengths or holiday records were introduced.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. Room persistence across process restart, in-memory/Android database integration tests, emulator/physical-device QA and Events-screen localisation remain outstanding.
+- Next: inspect exact-head CI for this test commit, then add a Room in-memory DAO test (or Android instrumentation test if the current build configuration supports it) to verify ordering, insertion, observation and deletion against the actual Room implementation.
+
+
+## Execution record — 29 December 2026, 06:38 Brisbane
+
+- Re-inspected repository metadata, all five open draft PRs, branches, current master plan and exact-head Android CI. PR #5 remains open/draft, stacked on PR #2, and has no submitted reviews. No issues were returned by the recent-issues query. Main remains unchanged.
+- Android CI run #91 passed for implementation/test commit `53142a882192c40ea0ca748149df4c9951d741ce`; run #93 passed for exact PR #5 head `f7e4d3c4d9e482dc1df99b4c43704440c0f7104d`. Both completed calendar CSV validation, JVM unit tests, debug APK assembly and artifact upload. These are CI passes, not device QA.
+- Code review found the prior live-flow test published an update before obtaining the second Flow value, so it did not prove that an already-active subscriber received an update. Strengthened `PersonalEventRepositoryTest.exposesLivePersonalEventUpdatesFromDao` to start collection undispatched before publishing and await the matching update from that same collector. This closes a test-quality gap without changing production behaviour or calendar data.
+- Test commit: `5e2110ef941ff12951900b7994fcd06f0d87d00e` on `feature/personal-events`. A fresh exact-head CI run is required; earlier runs do not verify this new commit.
+- The current PR #5 implementation includes Room database version 1, a date-indexed personal-events table, stable date/title/ID ordering, insert/delete DAO operations and timezone-independent epoch-day storage. Room in-memory integration tests, schema migration strategy, process-restart verification and device QA remain outstanding. The current Gradle configuration has JUnit only in local unit tests; no Room testing or Android instrumentation dependencies are configured.
+- Supported BS range remains 1975–2083. No mappings, month lengths, holiday dates or provenance were changed.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. PRs #1–#5 remain draft and unmerged. No release was published.
+- Next priority: run CI on the strengthened flow test, then add a genuine Room in-memory/instrumentation test using supported Android test dependencies and verify insertion, ordering, observation and deletion against SQLite. Follow with process-restart and emulator QA.
+
+## 9. Execution update — 29 December 2026
+
+**Active implementation:** PR #5, `feature/personal-events`, stacked on PR #2. PR #5 remains open and draft; its current head after this increment is `3b15eea4d474598342aea4e4b1bc7e5a5a91f745`. No changes were made to `main`.
+
+### Room integration-test increment
+
+Implemented:
+- Added Room testing, AndroidX Test runner and AndroidX JUnit dependencies to `gradle/libs.versions.toml`.
+- Configured `AndroidJUnitRunner` and Android instrumentation test dependencies in `app/build.gradle.kts`.
+- Added `PersonalEventRoomIntegrationTest.kt` using a real file-backed SQLite database in the instrumentation environment.
+- The integration test inserts events with earlier/later dates and equal-date titles, checks the DAO's chronological/title ordering, closes and reopens the database to verify persistence, then deletes an event and verifies the observed list.
+
+CI:
+- Updated `.github/workflows/android-ci.yml` to run `:app:connectedDebugAndroidTest` on an API 35 x86_64 emulator using `reactivecircus/android-emulator-runner@v2`.
+- The new exact-head push and pull-request workflow lookups returned no runs at the time of this update. Treat instrumentation and full CI as **PENDING**, not passed.
+- Previous exact-head PR #5 runs #95 (push) and #96 (pull_request) passed on `64a58808c9d3498563419121b737d22d84bdf72b`; they predate this test-infrastructure change and do not verify it.
+
+Changed files:
+- `gradle/libs.versions.toml`
+- `app/build.gradle.kts`
+- `.github/workflows/android-ci.yml`
+- `app/src/androidTest/java/chronos/skyco/online/data/PersonalEventRoomIntegrationTest.kt`
+
+Commits on `feature/personal-events`:
+- `90b8711a8ba65b9aab43446ef97a537d984bdfd1` — Android test dependencies.
+- `b50594d2600225fee4dd5770d6c7fc1d0a17b20a` — instrumentation runner/dependencies.
+- `4338335fcef9833a7413c5ac6e1f4980d34042f4` — emulator CI step.
+- `3b15eea4d474598342aea4e4b1bc7e5a5a91f745` — Room SQLite integration test.
+
+### Current gates and next actions
+
+- P1 Discovery: CONDITIONAL PASS.
+- P2 Requirements: CONDITIONAL PASS.
+- P3 Architecture: HOLD.
+- P4 Implementation: HOLD pending CI and integration evidence.
+- P5 Integration: HOLD.
+- P6 Quality assurance: HOLD.
+- P7 Polish: HOLD.
+- P8 Release: HOLD.
+- P9 Final verification: HOLD.
+
+Next: confirm CI is triggered for the new head; fix any emulator/Gradle/test failures; inspect the instrumentation report; then add separate tests for repository-level restart/recovery and validate on a physical device or emulator. Do not merge PR #5 until focused tests, fresh broader verification, exact-final-commit CI, complete diff review, required approvals and all branch protection requirements pass.
+
+Calendar policy unchanged: supported BS range remains 1975–2083; no mappings, month lengths or holiday dates were added.
+
+
+## Execution update — 29 December 2026, 12:43 Brisbane
+
+- Re-inspected repository metadata, branch list, all five open draft PRs, open issues, PR #5 metadata, its current head and the authoritative master plan. Repository is public and writable by the connected SkyCo-Online account. PR #5 remains open/draft, based on `feature/holiday-date-validation`, head `9ecdd7b254b31d6eb6a38efd5a2c11e85ba69ab3`; main remains unchanged. No open issues were returned.
+- Inspected exact-head Android CI runs #105 (push) and #106 (pull_request) for PR #5 head. Both completed with failure at the new emulator step. Calendar CSV validation, JVM unit tests and debug APK assembly all passed; artifact upload was skipped because the emulator step failed.
+- Retrieved and inspected the failed job logs. Root cause is infrastructure configuration, not an Android test assertion: the GitHub hosted Linux VM has no hardware CPU accelerator; the emulator action launches with `-accel off`, and the emulator explicitly exits with: `Software CPU emulation (-accel off) is not supported. A hardware CPU accelerator is required (or set ANDROID_I_WANT_MY_TCG=yes to force TCG software emulation).` The ADB device never appears and the action times out waiting for boot.
+- Fixed the CI configuration by passing `ANDROID_I_WANT_MY_TCG: "yes"` to the emulator action step. This uses the emulator's explicitly documented TCG software fallback rather than incorrectly disabling acceleration without opting into TCG. No product code, calendar data, dependencies, signing credentials or production configuration changed.
+- CI workflow commit: `d200fa2b8695f2a80c582270664cf534e0f2df34` on `feature/personal-events`. A new exact-head push/pull-request run is required; the workaround remains unverified until the emulator actually boots and the Room instrumentation test executes.
+- Room integration test currently exercises actual file-backed SQLite insert/order/close/reopen/delete operations. Its successful execution is still pending. The current test does not yet prove a long-lived Flow collector receives invalidation after deletion; treat that as a future test-strengthening task, not a verified behavior.
+- PR #5 remains draft and unmerged. The three merge verification passes are not satisfied: instrumentation is pending; fresh broad regression/build must be rerun on the corrected head; exact-head CI must pass. No merge attempted.
+- Calendar policy unchanged: supported BS range remains 1975–2083; no mappings, month lengths, holiday dates or provenance were changed. P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. Device/physical QA remains outstanding.
+- Next: inspect CI for `d200fa2`; if TCG boots, verify Room instrumentation and artifacts. If not, replace emulator-based gating with a reliable supported hosted runner or retain emulator QA as an explicitly blocked gate rather than masking it. Then strengthen invalidation observation and test app-level create/delete/restart flows.
+
+
+## Execution update — 29 December 2026, 18:46 Brisbane
+
+- Current public SkyCo information was checked: the FAQ describes Chronos as a browser-based calendar tool that runs locally; the public Status page last updated 20 December 2026 says the Chronos web route is published and explicitly distinguishes published status from continuous uptime monitoring. These public web statements do not establish Android release status.
+- Rechecked the active `feature/personal-events` branch, the authoritative roadmap, the Android CI workflow, all six repository branches, and open issue/PR searches. The searches returned no open issues or PR results in this connector query; the known PR #5 remains the active draft from the prior repository record. No main-branch change was made.
+- Verified the corrected emulator workflow on exact head `0e81cc1a0c8260b3497529fdf49b0b8aa52f5c82`: Android CI pull-request run #110 completed successfully. Job steps explicitly show calendar validation, JVM tests, debug APK assembly, emulator startup, `:app:connectedDebugAndroidTest`, and artifact upload all succeeded. The artifact `chronos-debug-apk` is present (18,300,700 bytes; SHA-256 `f32d72edc17a82df957c1532598e52d12c71b341ff44874b67938adc580b0095`). This verifies that head only; it does not verify later commits.
+- Identified a remaining weakness in `PersonalEventRoomIntegrationTest`: after deletion it queried a fresh Flow subscription, which proved the database result but not invalidation delivery to an already-active observer.
+- Strengthened the instrumentation test to start a collector undispatched before deletion, collect exactly two emissions, and assert the original snapshot followed by the deletion-updated snapshot. This specifically verifies Room Flow invalidation for an active subscriber after reopening the on-disk database.
+- Test commit: `31a28b76b4069787a6ccbfedd29e22b820b0b67f` on `feature/personal-events`. The test change has not yet run in CI; exact-head focused, broader and pull-request verification are pending.
+- Files changed in this implementation: `app/src/androidTest/java/chronos/skyco/online/data/PersonalEventRoomIntegrationTest.kt`. No production code, database schema, calendar mappings, month lengths or holiday records changed.
+- The prior CI #109/#110 success is evidence for `0e81cc1` only. The new test commit resets verification. P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. PR #5 remains draft and unmerged; no merge was considered because the latest code has no verification and full PR/review/branch-protection checks are outstanding.
+- Calendar support remains BS 1975–2083. No unsupported annual data or inferred observances were added.
+- Next: verify CI on `31a28b7` and the subsequent roadmap commit; inspect instrumentation reports; if green, extend coverage to repository/Compose create-delete-restart flows and then address Events-screen localization. Physical-device QA, bookmarks, backup/restore, recurrence/reminders, widgets, accessibility/performance and signed release acceptance remain outstanding.
+
+
+## Execution update — 29 December 2026, 21:41 Brisbane
+
+- Rechecked the current public SkyCo status page. It was last updated 20 December 2026 and describes Chronos as a published browser route; it explicitly says published status is not continuous uptime monitoring. This is not Android release evidence.
+- Re-read this master plan and inspected the active personal-events PR, its diff, current Android CI workflow, branch/PR state and the latest exact-commit workflow runs.
+- The previous execution's report overstated the result: CI runs #111/#112 for the Room Flow test did not pass. Both completed with failure. The emulator itself booted successfully; the failure occurred at `:app:compileDebugAndroidTestKotlin`.
+- Inspected the failed job log. Kotlin reported unresolved reference `first` at both Flow read sites in `PersonalEventRoomIntegrationTest.kt`, followed by cascading unresolved `it` and `id` errors. Root cause: the test called the Flow terminal operator `first()` without importing `kotlinx.coroutines.flow.first`. This was a test-source compilation defect, not an emulator-startup or Room runtime failure.
+- Fixed the instrumentation test in commit `7bb2699a6c1d5a2cdb33a15b931a1394e71699ad` on `feature/personal-events`. Added the missing Flow import and made the live-invalidation assertion deterministic: the test now waits (with a 10-second timeout) for the already-subscribed collector's initial snapshot before deleting, then waits for the deletion emission. The collector is cancelled and joined in a `finally` block.
+- Changed file: `app/src/androidTest/java/chronos/skyco/online/data/PersonalEventRoomIntegrationTest.kt`. No production code, database schema, dependencies, calendar mappings, month lengths, holidays, signing material or production settings changed.
+- CI runs #111/#112 are failed evidence for the preceding test commit, not a pass. Fresh focused, broader and exact-head CI verification for `7bb2699` is required and has not yet been observed. Do not claim the Room instrumentation test passes until the new workflow executes it successfully.
+- PR #5 remains open and draft; no merge was attempted. P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. The merge gates are not met.
+- Calendar safeguard unchanged: supported BS range remains 1975–2083. No unsupported annual rows or inferred festival/holiday dates were added.
+- Next: verify fresh push and pull-request CI for `7bb2699`; inspect the emulator instrumentation report. If it passes, add separate repository/Compose journey coverage. Physical-device QA and the remaining product requirements (Events localization, bookmarks, recurrence/reminders, backup/restore, widgets, accessibility/performance and signed release acceptance) remain open.
+
+
+## Execution update — 30 December 2026, 00:43 Brisbane
+
+- Rechecked current public SkyCo information. The status page remains last updated 20 December 2026 and says Chronos is a published browser route, not a continuous uptime check; it does not establish Android release status.
+- Inspected the current feature/personal-events master plan, six branch names, open-issue search, latest test source and exact-head GitHub Actions runs. The repository search returned no open issue results; branch inventory includes the five feature branches and main.
+- Corrected the previous execution record: CI runs #115 (push) and #117 (pull request) both failed on commit 7bb2699. Calendar validation, JVM tests, APK assembly and emulator boot succeeded; the Room instrumentation test failed at Kotlin compilation.
+- Retrieved the actual job log. In addition to the missing kotlinx.coroutines.flow.first import, it reported unresolved launch and a suspension call outside a coroutine body. The previous fix was therefore incomplete.
+- Corrected PersonalEventRoomIntegrationTest.kt in commit 5d52c4d175b08cf7a6bc884501de77bb1a43f90d: added explicit imports for flow.first, launch, and cancelAndJoin; retained deterministic initial/deletion emission synchronization; simplified the collector to complete the initial and deletion deferred values exactly once; and uses cancelAndJoin() in cleanup.
+- The latest commit is on feature/personal-events. No production code, schema, dependencies, calendar rows, month lengths, holidays, signing material or production settings changed.
+- Focused test compilation, emulator execution, broader build and exact-head CI for 5d52c4d are not yet verified. Prior runs #115/#117 are failed evidence and cannot be reused.
+- PR #5 remains open/draft; no merge. P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. No merge gate is satisfied for the corrected head.
+- Calendar boundary remains BS 1975–2083. No unsupported mappings or inferred observances were added.
+- Next: inspect fresh CI for 5d52c4d; if the instrumentation test compiles and passes, inspect its XML/report artifact and proceed to repository/Compose create-delete-restart coverage. Physical-device QA, Events localization, bookmarks, recurrence/reminders, backup/restore, widgets, accessibility/performance and signed-release acceptance remain outstanding.
+
+## Execution update — 30 December 2026, 03:45 Brisbane
+
+- Rechecked the public SkyCo status page. It was crawled this week and still says the Chronos web route is published; the page itself was last updated 20 December 2026 and explicitly says published status is not continuous uptime monitoring. It does not establish Android release status.
+- Inspected the active feature/personal-events branch, current PR #5 metadata and full changed-file list, repository branch inventory, current master plan, latest ten Android CI runs, and the Room instrumentation test source.
+- Confirmed the latest feature branch head is `5dda5d846d389940169f587cdcd150fe44226526`. PR #5 remains open and draft, based on `feature/holiday-date-validation`; no review submissions are present. The branch remains separate from main (`c2f84275a6ed4758588310043b587474985c96f3`). No merge or main-branch change was made.
+- Corrected the previous execution report with current CI evidence: runs #119 (push) and #120 (pull request) both passed on implementation commit `5d52c4d175b08cf7a6bc884501de77bb1a43f90d`. Run #122 (pull request) passed on the latest head `5dda5d846d389940169f587cdcd150fe44226526`; its job steps show calendar validation, JVM unit tests, debug APK assembly, Android emulator startup, `:app:connectedDebugAndroidTest`, and APK artifact upload all succeeded.
+- Run #121 (push) on the same documentation head failed while run #122 (pull request) succeeded. Preserve this discrepancy in the run history; do not describe all triggers as green. The successful exact-head PR workflow provides the required GitHub CI evidence for the current PR head, but an independent push-trigger success is not established.
+- Reviewed the complete PR #5 changed-file list and the 101-line Room integration test. The test exercises real file-backed Room/SQLite, ordering, close/reopen persistence, and an already-subscribed Flow collector receiving the deletion emission. The existing repository unit tests already cover title trimming, blank/overlong title rejection, max-length acceptance, stable-ID deletion delegation, and live Flow updates. Avoid duplicating those tests.
+- No new production-code edit was justified in this cycle: the just-corrected Room test is now verified by successful exact-head emulator CI, and repository validation coverage already exists. Do not add speculative test code merely to create a commit. Next implementation increment should be a distinct Compose-level personal-event create/delete journey test after inspecting the actual Events UI and its semantics, with focused assertions and no calendar-data changes.
+- Master-plan status is updated by this execution record. No calendar data, month lengths, holiday dates, dependencies, signing material or production settings changed. Supported BS range remains 1975–2083.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. PR #5 remains draft and unmerged. Merge verification is not complete: although the current exact-head PR CI passed, an independent focused Compose journey test, a fresh broader regression pass after that implementation, branch dependency/review checks, and required review acceptance remain outstanding.
+- Next: inspect Events/Personal Events Compose UI and test infrastructure; implement a focused UI-level add/delete test; run focused tests, a fresh broad build/regression pass, and exact-head GitHub CI. Physical-device QA, Events localization, bookmarks, recurrence/reminders, backup/restore, widgets, accessibility/performance and signed release acceptance remain outstanding.
+- Follow-up log inspection of failed push run #121 found a hosted-emulator/ADB failure after the emulator reported boot complete: `adb shell settings put global window_animation_scale 0.0` returned `Broken pipe (32)` and the action exited with code 224. This was not a Room assertion failure. PR run #122 on the same SHA completed the instrumentation step successfully. Treat this as an intermittent emulator infrastructure failure; retain the passing exact-head PR run and monitor repeatability rather than weakening or skipping instrumentation.
+
+
+## Execution update — 30 December 2026, 06:45 Brisbane
+
+- Checked current public SkyCo information. The status page states Chronos is a published browser route, not continuous uptime monitoring, and was last updated 20 December 2026. The public changelog lists the 19–20 December 2026 hub/showroom improvements. These pages do not establish Android release readiness.
+- Re-inspected the current authoritative master plan, active feature branch, personal-event parser, parser tests, Room instrumentation test, Gradle test configuration, PR #5 review submissions, and latest exact-head GitHub Actions run.
+- Verified Android CI run #126 completed successfully for commit `7c0bae4dcb309f788c321f84501d569c1d22575b`. All nine substantive steps passed: calendar CSV validation, JVM tests, debug APK assembly, Android emulator startup, `:app:connectedDebugAndroidTest`, and debug APK upload (plus setup steps). This is evidence for that exact commit only.
+- Confirmed `PersonalEventDateParserTest.kt` already exists on the active feature branch and has eight focused tests covering canonical ISO parsing, whitespace trimming, malformed input, impossible Gregorian dates, BS conversion through the bundled engine, unavailable engine handling, out-of-range BS years, and invalid BS day values. A proposed additional parser test would duplicate existing coverage, so no duplicate test or unnecessary code change was made.
+- Inspected the Events implementation in `ChronosApp.kt`: personal-date creation, live list rendering, and delete confirmation are currently embedded in the main app composable. Compose UI test dependencies and stable test semantics are not currently configured in `app/build.gradle.kts`. The next meaningful increment is to introduce targeted stable semantics and Compose test infrastructure only after confirming the project's Compose BOM-compatible test artifact and existing test conventions; avoid broad UI refactoring.
+- PR #5 remains open and draft; no review submissions were returned. No merge or main-branch modification was performed. A separate test branch was created for inspection but no commit or PR was created because the relevant parser tests already exist.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. Device QA, Compose-level create/delete/restart verification, Events localisation, bookmarks, recurrence/reminders, backup/restore, widgets, accessibility/performance and signed-release acceptance remain outstanding.
+- Calendar safeguard unchanged: supported BS range remains 1975–2083. No mappings, month lengths, festivals or holiday records were added or altered.
+- Next: add Compose-level personal-event journey coverage with stable semantics and compatible test dependencies, then run focused tests, broader regression/build and exact-head GitHub CI. Physical-device QA remains required.
+
+
+## 1 January 2027 — Android CI #170/#171 exact-head verification
+
+- Current feature head tested: `0e54463a457f56d754cd553ec281f4faa55c5c6b`.
+- Push workflow [#170](https://github.com/SkyCo-Online/Chronos/actions/runs/53035150469) and pull-request workflow [#171](https://github.com/SkyCo-Online/Chronos/actions/runs/53035153647) both completed successfully on this exact commit.
+- Both jobs completed calendar validation, JVM tests, debug APK assembly, Android emulator instrumentation, non-zero instrumentation report validation, report upload and APK upload.
+- Raw job logs independently report instrumentation totals: **3 tests, 0 failures, 0 errors, 0 skipped** for each workflow. Artifact upload succeeded in both runs.
+- The logs show repeated transient ADB exit-code-1 retries before the emulator test task eventually ran successfully. This is a residual CI reliability concern, not a failed test result.
+- This verifies the three existing instrumentation tests on the tested commit. It does not verify process-death persistence, physical-device behaviour, signed release behaviour or the complete product.
+- PR #6 remains open/draft. No review submissions or review threads were returned. Do not merge until the three required independent verification passes and repository review/branch requirements are satisfied.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. Calendar support remains BS 1975–2083; no dataset changes were made.
+- Next priority: add a focused Room-backed process-recreation/process-death persistence test, then rerun focused tests, broader regression and exact-head CI.
+
+
+## 1 January 2027 — Room leap-day persistence test verified
+
+- Rechecked repository branches, open pull requests, recent commits, open issues and the latest Actions runs. PR #5 remains open/draft, head `cfc8085b70c2c061d131feeeddf18352e8086b3c`, base `feature/holiday-date-validation`; PR #6 remains open/draft at `0e54463a457f56d754cd553ec281f4faa55c5c6b`. No merge or main-branch modification was made.
+- The previous execution report left CI #174 pending. Current GitHub evidence now shows both push run [#174](https://github.com/SkyCo-Online/Chronos/actions/runs/53077041580) and pull-request run [#175](https://github.com/SkyCo-Online/Chronos/actions/runs/53077047993) completed successfully on exact implementation commit `cfc8085b70c2c061d131feeeddf18352e8086b3c`.
+- The tested change adds `repositoryEventRetainsExactLeapDayAfterDatabaseRecreation` in `app/src/androidTest/java/chronos/skyco/online/data/PersonalEventRoomIntegrationTest.kt`. It writes 29 February 2028 through `PersonalEventRepository`, closes and reopens the file-backed Room database, and verifies the restored title and exact `LocalDate` using epoch-day storage.
+- The two successful workflow conclusions verify the current CI pipeline on this exact test commit. The test is database-close/reopen persistence coverage; it is not Android OS process-death, force-stop, reboot or backup/restore verification. Do not overstate it.
+- The current plan content is being reconciled with these later results; previous statements that CI #174 was pending are superseded by the successful #174/#175 outcomes. The latest plan-only commit will not itself have code-test evidence unless a workflow is run for that exact new head.
+- Files changed by the implementation commit: the Room instrumentation test above. This execution updates this authoritative plan only. No production code, schema, dependencies, calendar dataset, month lengths, holidays, signing credentials or release settings changed.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. PR #5 stays draft and unmerged. Merge is not considered: the required independent focused-test, broader regression and exact-final-head CI passes, required reviews and branch-protection conditions have not all been established for a final merge candidate.
+- Calendar support remains BS 1975–2083. No unsupported mappings or inferred observances were introduced.
+- Next priority: add a genuine Android application recreation/process-death persistence test with explicit lifecycle semantics, then run focused instrumentation, broader regression/build and exact-head PR CI. Physical-device QA, Events localisation, bookmarks, recurrence/reminders, backup/restore, widgets, accessibility/performance and release acceptance remain outstanding.
+
+
+## 1 January 2027 — Scheduled verification at 18:41 Brisbane
+
+- Rechecked the public SkyCo status page. It still identifies Chronos as a published browser route and explicitly says publication is not continuous uptime monitoring; the page's stated last update is 20 December 2026. This is not Android release evidence.
+- Re-read the authoritative `docs/MASTER_PLAN.md` on `feature/personal-events`, inspected the current Room instrumentation test and Gradle test dependencies, and checked fresh GitHub Actions results for the latest recorded roadmap head `40039eaeeb06661ee21daf14a4c996b1ee58b95a`.
+- Fresh exact-head workflow results: push run #176 (ID 53096388291) and pull-request run #177 (ID 53096393258) both completed successfully. Their job summaries show calendar validation, JVM tests/debug APK assembly, Room instrumentation on emulator, and APK upload all succeeded. This verifies that exact head; it does not verify later code.
+- Reassessed the highest-priority persistence gap. The existing Room tests already close and reopen the same on-disk database and verify repository-level restoration, including 29 February 2028. This is meaningful database recreation coverage, but it is not an Android OS process-death/force-stop/reboot test. The current instrumentation dependencies do not include a lifecycle/process-testing harness, and a test that merely closes Room must not be relabelled as process-death coverage.
+- No additional test or production-code change was made: the next correct increment requires an app-level lifecycle/test design, not another duplicate Room reopen assertion. The inspected test source already covers ordering, persisted rows, live Flow invalidation after reopen, and leap-day repository persistence. Avoid duplicate coverage or introducing a new test dependency without confirming its compatibility and lifecycle semantics.
+- No source file, dependency, schema, calendar data, month lengths, holiday records, signing credentials or production settings were changed in this cycle. Main remains untouched. The existing PR #5 remains the active draft according to the preceding repository record; merge was not considered because the three independent merge verification passes and required review/branch controls have not been established for a final candidate.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. Calendar support remains BS 1975–2083. Physical-device QA, actual OS process-death recovery, Events localisation, bookmarks, recurrence/reminders, backup/restore, widgets, accessibility/performance and signed-release acceptance remain outstanding.
+- Next: inspect the app's actual Activity/navigation lifecycle and add an app-level recreation test that proves a personal event is restored through the production repository after Activity recreation, then separately determine whether reliable force-stop/relaunch coverage is available in the current instrumentation environment. Run focused tests, broader regression/build and exact-head PR CI after implementation.
+
+
+## Scheduled execution update — 1 January 2027, 9:43 PM Brisbane
+
+- Inspected the current `feature/personal-events` branch, PR #5, recent commits and the authoritative plan.
+- PR #5 remains open and draft, based on `feature/holiday-date-validation`; current head before this plan update: `292d6e8e2113d183f9a957c5c43d23b1b10eb8b6`.
+- Confirmed successful Android CI on that exact head: push run #53114595234 and pull-request run #53114600203 both completed with conclusion `success`.
+- Existing Room coverage includes ordering, file-backed database close/reopen, Flow invalidation, and repository-level leap-day preservation. This is not Android OS process-death/force-stop evidence.
+- No application code was changed in this cycle: the app-level lifecycle test seam needs inspection of the launcher Activity and test harness before a safe test can be authored; adding a speculative lifecycle test risks asserting the wrong contract.
+- Next implementation priority: inspect the launcher Activity and app composition lifecycle, then add an instrumentation test that recreates the Activity and validates persisted data through the production storage path. Keep Activity recreation and OS process-death evidence distinct.
+- P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. Calendar range remains BS 1975–2083; no calendar data was changed.
+- PR #5 remains draft. No merge or release was attempted. Exact-head CI is green, but the three distinct merge verification passes, required reviews and branch-protection conditions have not been established.
