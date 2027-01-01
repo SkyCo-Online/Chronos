@@ -41,6 +41,8 @@ jobs:
 
       - name: Run Room instrumentation tests on emulator
         shell: bash
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
         run: |
           set -euo pipefail
 
