@@ -92,6 +92,30 @@ class PersonalEventRoomIntegrationTest {
         }
     }
 
+    @Test
+    fun repositoryEventRetainsExactLeapDayAfterDatabaseRecreation() = runBlocking {
+        val eventDate = LocalDate.of(2028, 2, 29)
+        PersonalEventRepository(requireNotNull(database).personalEventDao())
+            .add(title = "Leap day", date = eventDate)
+
+        val storedBeforeClose = requireNotNull(database)
+            .personalEventDao()
+            .observeAll()
+            .first()
+        assertEquals(1, storedBeforeClose.size)
+        assertEquals(eventDate.toEpochDay(), storedBeforeClose.single().dateEpochDay)
+
+        database?.close()
+        database = null
+
+        val reopenedRepository = PersonalEventRepository(openDatabase().personalEventDao())
+        val restored = reopenedRepository.observeAll().first()
+
+        assertEquals(1, restored.size)
+        assertEquals("Leap day", restored.single().title)
+        assertEquals(eventDate, LocalDate.ofEpochDay(restored.single().dateEpochDay))
+    }
+
     private fun openDatabase(): ChronosDatabase =
         Room.databaseBuilder(
             context,
