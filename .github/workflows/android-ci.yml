@@ -2,9 +2,9 @@ name: Android CI
 
 on:
   push:
-    branches: [main, feature/holiday-date-validation, feature/personal-events, fix/emulator-input-service-readiness]
+    branches: [main, feature/holiday-date-validation, feature/personal-events, fix/emulator-input-service-readiness, fix/android-instrumentation-timeout]
   pull_request:
-    branches: [main, feature/calendar-date-selection, feature/holiday-date-validation, feature/personal-events, test/activity-recreation-persistence]
+    branches: [main, feature/calendar-date-selection, feature/holiday-date-validation, feature/personal-events, test/activity-recreation-persistence, fix/emulator-input-service-readiness]
   workflow_dispatch:
 
 permissions:
@@ -13,6 +13,7 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -92,7 +93,7 @@ jobs:
           fi
 
           adb -s "$serial" shell input keyevent 82
-          gradle --no-daemon :app:connectedDebugAndroidTest
+          timeout --signal=TERM --kill-after=30s 25m gradle --no-daemon --console=plain --stacktrace :app:connectedDebugAndroidTest
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
