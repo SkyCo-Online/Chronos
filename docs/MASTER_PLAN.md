@@ -603,3 +603,10 @@ Calendar policy unchanged: supported BS range remains 1975–2083; no mappings, 
 - No application code or calendar data changed. Supported BS range remains 1975–2083. No main-branch change, merge, release or signing change was made.
 - P1/P2 remain CONDITIONAL PASS; P3–P9 remain HOLD. PR #8 remains draft; the new timeout branch requires its own draft PR and exact-head CI. Activity recreation instrumentation is still UNVERIFIED because the long-running task has not produced an XML report.
 - Next: finish the roadmap record, open a draft PR targeting `fix/emulator-input-service-readiness`, and inspect the new bounded CI run. If it reaches instrumentation but times out, inspect emulator/Gradle output and XML/report artifacts, then fix the specific underlying test or runner issue. Device QA, true OS process-death recovery and all remaining product requirements remain outstanding.
+
+
+### Follow-up — ensure the timeout PR actually triggers Android CI
+
+- After opening draft PR #9, queried GitHub's commit workflow-run API for its head and received no push or pull-request workflow runs. Inspection of the current workflow branch filters found the cause: the push allowlist did not include `fix/android-instrumentation-timeout`, and the pull-request base allowlist did not include `fix/emulator-input-service-readiness` (PR #9's base). Thus the first timeout-bound PR head would not automatically receive Android CI despite being open.
+- Corrected both allowlists in the same PR #9 branch: include `fix/android-instrumentation-timeout` for push events and `fix/emulator-input-service-readiness` for pull-request target events. This preserves the workflow's test commands and does not bypass any checks.
+- The trigger correction creates a new head and requires fresh verification. Re-query exact-head push and pull-request runs; do not treat the earlier absence of runs as a pass. PR #9 remains draft and unmerged.
