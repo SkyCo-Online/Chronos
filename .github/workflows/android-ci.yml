@@ -13,6 +13,7 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -92,7 +93,7 @@ jobs:
           fi
 
           adb -s "$serial" shell input keyevent 82
-          gradle --no-daemon :app:connectedDebugAndroidTest
+          timeout --signal=TERM --kill-after=30s 25m gradle --no-daemon --console=plain --stacktrace :app:connectedDebugAndroidTest
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
